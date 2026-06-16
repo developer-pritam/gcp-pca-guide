@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Studies | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>Case Studies <span class="badge badge-new">New in v6.1</span></h1>
+  <p class="page-subtitle">Four AI-integrated case studies — focus on principles, not company names</p>
+
+  <div class="tip">
+    <strong>How to Use Case Studies</strong>
+    Case study questions are open during the exam — you can refer back to them. They test whether you can identify the right GCP service for stated business and technical requirements. Memorizing company names is less important than recognizing the architectural patterns.
+  </div>
+
+  <div class="card">
+    <h2>Altostrat Media</h2>
+    <p><strong>Type:</strong> Media / Content platform &nbsp;|&nbsp; <strong>Theme:</strong> Content modernization with Gen AI</p>
+    <h3>Business Context</h3>
+    <ul>
+      <li>Large media company with vast content library (video, audio, articles).</li>
+      <li>Wants to modernize content delivery and add AI-powered features.</li>
+      <li>Needs to scale globally and reduce infrastructure costs.</li>
+    </ul>
+    <h3>Key Technical Requirements</h3>
+    <ul>
+      <li>Stream video at scale globally with low latency</li>
+      <li>AI-powered content tagging and search (using video/image understanding)</li>
+      <li>Personalized content recommendations</li>
+      <li>Reduce cost of on-prem media processing</li>
+    </ul>
+    <h3>Likely GCP Architecture</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Need</th><th>GCP Service</th></tr></thead>
+        <tbody>
+          <tr><td>Video storage and delivery</td><td>Cloud Storage + Cloud CDN + Global HTTP(S) LB</td></tr>
+          <tr><td>AI content tagging</td><td>Video Intelligence API / Vision AI via Vertex AI</td></tr>
+          <tr><td>Content search</td><td>Vertex AI Agent Builder with media data store</td></tr>
+          <tr><td>Recommendations</td><td>Vertex AI Recommendations or custom model</td></tr>
+          <tr><td>Media processing (transcoding)</td><td>Transcoder API + Cloud Run</td></tr>
+          <tr><td>Analytics on viewing data</td><td>Pub/Sub → Dataflow → BigQuery</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cymbal Retail</h2>
+    <p><strong>Type:</strong> E-commerce retail &nbsp;|&nbsp; <strong>Theme:</strong> Gen AI for search and customer experience</p>
+    <h3>Business Context</h3>
+    <ul>
+      <li>Large retailer operating online and in physical stores.</li>
+      <li>Wants to add AI to product search, customer support, and demand forecasting.</li>
+      <li>Needs high availability during peak shopping periods (Black Friday).</li>
+      <li>PCI DSS compliance required for payment processing.</li>
+    </ul>
+    <h3>Key Technical Requirements</h3>
+    <ul>
+      <li>AI product search with natural language queries</li>
+      <li>Gen AI customer support chatbot</li>
+      <li>Demand forecasting using historical sales data</li>
+      <li>Autoscale for 10x normal traffic during peak periods</li>
+      <li>Secure payment data handling (PCI DSS)</li>
+    </ul>
+    <h3>Likely GCP Architecture</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Need</th><th>GCP Service</th></tr></thead>
+        <tbody>
+          <tr><td>AI product search</td><td>Vertex AI Agent Builder (Retail Search) or Discovery AI</td></tr>
+          <tr><td>Customer support chatbot</td><td>Gemini + Vertex AI Agent Builder</td></tr>
+          <tr><td>Demand forecasting</td><td>BigQuery ML or Vertex AI Time Series forecasting</td></tr>
+          <tr><td>Peak traffic scaling</td><td>GKE Autopilot with HPA + Global HTTP(S) LB</td></tr>
+          <tr><td>Payment data (PCI DSS)</td><td>VPC Service Controls + Cloud KMS (HSM) + Sensitive Data Protection</td></tr>
+          <tr><td>Product catalog database</td><td>Cloud Spanner (global inventory) or Firestore</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>EHR Healthcare</h2>
+    <p><strong>Type:</strong> Healthcare SaaS &nbsp;|&nbsp; <strong>Theme:</strong> HIPAA-compliant cloud migration</p>
+    <h3>Business Context</h3>
+    <ul>
+      <li>Electronic Health Records SaaS provider serving hospitals and clinics.</li>
+      <li>Migrating from on-prem data centres to GCP.</li>
+      <li>HIPAA compliance is mandatory — PHI (Protected Health Information) must be secured.</li>
+      <li>Multi-tenant architecture serving thousands of healthcare providers.</li>
+    </ul>
+    <h3>Key Technical Requirements</h3>
+    <ul>
+      <li>HIPAA-compliant infrastructure (BAA with Google required)</li>
+      <li>PHI encryption at rest and in transit</li>
+      <li>Audit logging for all PHI access</li>
+      <li>High availability — healthcare is 24/7</li>
+      <li>Disaster recovery across regions</li>
+      <li>Multi-tenant data isolation</li>
+    </ul>
+    <h3>Likely GCP Architecture</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Need</th><th>GCP Service</th></tr></thead>
+        <tbody>
+          <tr><td>PHI encryption</td><td>CMEK with Cloud KMS (HSM for maximum security)</td></tr>
+          <tr><td>Audit logging</td><td>Cloud Audit Logs (Admin Activity + Data Access logs) → Cloud Storage</td></tr>
+          <tr><td>Multi-tenant isolation</td><td>Separate GCP projects per tenant + Shared VPC or VPC SC</td></tr>
+          <tr><td>Database (patient records)</td><td>Cloud SQL for PostgreSQL (HA) or AlloyDB</td></tr>
+          <tr><td>HA + DR</td><td>Regional Cloud SQL HA + cross-region read replica + Cloud Storage backups</td></tr>
+          <tr><td>PHI in transit</td><td>Cloud Interconnect (not public internet) + TLS</td></tr>
+          <tr><td>Compliance controls</td><td>Org policies for location restrictions + VPC Service Controls</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <strong>HIPAA Key Points</strong>
+      Google Cloud signs a Business Associate Agreement (BAA) — required for HIPAA. Enable Data Access audit logs for all services handling PHI. Use CMEK so you can prove key control to auditors. Keep PHI in specific regions if required.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>KnightMotives Automotive</h2>
+    <p><strong>Type:</strong> Automotive manufacturer &nbsp;|&nbsp; <strong>Theme:</strong> Connected vehicles, IoT, and AI</p>
+    <h3>Business Context</h3>
+    <ul>
+      <li>Automotive company with a fleet of connected vehicles sending telemetry data.</li>
+      <li>Wants to use data for predictive maintenance, driver safety, and new features.</li>
+      <li>Millions of vehicles sending data continuously.</li>
+      <li>Global operations across multiple regions.</li>
+    </ul>
+    <h3>Key Technical Requirements</h3>
+    <ul>
+      <li>Ingest millions of telemetry events per second from vehicles</li>
+      <li>Real-time anomaly detection for safety alerts</li>
+      <li>Predictive maintenance models using historical sensor data</li>
+      <li>Global data platform with low-latency ingestion</li>
+      <li>Long-term analytics on vehicle performance</li>
+    </ul>
+    <h3>Likely GCP Architecture</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Need</th><th>GCP Service</th></tr></thead>
+        <tbody>
+          <tr><td>Telemetry ingestion at scale</td><td>Cloud Pub/Sub (global, millions of msg/sec)</td></tr>
+          <tr><td>Real-time processing</td><td>Dataflow (stream processing)</td></tr>
+          <tr><td>Time-series storage (sensor data)</td><td>Bigtable (wide-column, optimized for time series)</td></tr>
+          <tr><td>Long-term analytics</td><td>BigQuery (partitioned by date, clustered by vehicle_id)</td></tr>
+          <tr><td>Predictive maintenance ML</td><td>Vertex AI Pipelines + custom model training on historical data</td></tr>
+          <tr><td>Real-time alerts</td><td>Dataflow → Pub/Sub → Cloud Functions → alerting system</td></tr>
+          <tr><td>Global low-latency ingestion</td><td>Multi-region Pub/Sub topics</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cross-Case Study Patterns</h2>
+    <p>These patterns appear across all four case studies — know them cold:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pattern</th><th>Solution</th></tr></thead>
+        <tbody>
+          <tr><td>High-throughput event streaming</td><td>Pub/Sub → Dataflow → BigQuery/Bigtable</td></tr>
+          <tr><td>AI-powered search or recommendations</td><td>Vertex AI Agent Builder or Vertex AI Search</td></tr>
+          <tr><td>Global scale with consistency</td><td>Cloud Spanner (multi-region)</td></tr>
+          <tr><td>Compliance (HIPAA, PCI)</td><td>CMEK + HSM + VPC SC + Audit Logs + BAA</td></tr>
+          <tr><td>Peak traffic autoscaling</td><td>GKE Autopilot + HPA or Cloud Run</td></tr>
+          <tr><td>Data warehouse + BI</td><td>BigQuery + Looker/Looker Studio</td></tr>
+          <tr><td>Gen AI chatbot / assistant</td><td>Gemini + Vertex AI Agent Builder</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="migration.html">&#8592; Migration</a>
+    <a class="btn btn-primary" href="cheatsheet.html">Cheatsheet &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>

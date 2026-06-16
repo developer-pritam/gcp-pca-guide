@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>Analytics &amp; Data</h1>
+  <p class="page-subtitle">Streaming, batch, and BI services on GCP</p>
+
+  <div class="card">
+    <h2>Data Pipeline Overview</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 580 90" xmlns="http://www.w3.org/2000/svg" style="max-width:560px;">
+        <rect x="10" y="25" width="90" height="40" rx="6" fill="#1c2533" stroke="#374151" stroke-width="1.5"/>
+        <text x="55" y="42" text-anchor="middle" fill="#d1d5db" font-size="10" font-weight="bold" font-family="sans-serif">Data Sources</text>
+        <text x="55" y="57" text-anchor="middle" fill="#9ca3af" font-size="9" font-family="sans-serif">apps / IoT / logs</text>
+        <line x1="100" y1="45" x2="120" y2="45" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <rect x="120" y="25" width="100" height="40" rx="6" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="170" y="42" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="bold" font-family="sans-serif">Pub/Sub</text>
+        <text x="170" y="57" text-anchor="middle" fill="#60a5fa" font-size="9" font-family="sans-serif">messaging / ingest</text>
+        <line x1="220" y1="45" x2="240" y2="45" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <rect x="240" y="25" width="100" height="40" rx="6" fill="#14532d" stroke="#10b981" stroke-width="1.5"/>
+        <text x="290" y="42" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="bold" font-family="sans-serif">Dataflow</text>
+        <text x="290" y="57" text-anchor="middle" fill="#a7f3d0" font-size="9" font-family="sans-serif">stream / batch ETL</text>
+        <line x1="340" y1="45" x2="360" y2="45" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <rect x="360" y="25" width="100" height="40" rx="6" fill="#1a3340" stroke="#0e7490" stroke-width="1.5"/>
+        <text x="410" y="42" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="bold" font-family="sans-serif">BigQuery</text>
+        <text x="410" y="57" text-anchor="middle" fill="#a5f3fc" font-size="9" font-family="sans-serif">analytics / DW</text>
+        <line x1="460" y1="45" x2="480" y2="45" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <rect x="480" y="25" width="90" height="40" rx="6" fill="#3b1d6b" stroke="#8b5cf6" stroke-width="1.5"/>
+        <text x="525" y="42" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="bold" font-family="sans-serif">Looker</text>
+        <text x="525" y="57" text-anchor="middle" fill="#ddd6fe" font-size="9" font-family="sans-serif">BI / reports</text>
+        <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#4b5563"/></marker></defs>
+      </svg>
+      <p class="diagram-caption">Typical streaming analytics pipeline on GCP</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>BigQuery <span class="badge badge-hot">High Weight</span></h2>
+    <p>Serverless, fully managed data warehouse. Separates compute (slots) from storage.</p>
+    <div class="grid-2">
+      <div>
+        <h3>Key Features</h3>
+        <ul>
+          <li>SQL interface — standard SQL queries on petabyte-scale data</li>
+          <li><strong>Partitioned tables</strong> — partition by date, timestamp, or integer range. Reduces query cost by scanning only relevant partitions.</li>
+          <li><strong>Clustered tables</strong> — sort data within partitions by column(s). Further reduces scan cost for filtered queries.</li>
+          <li><strong>BigQuery ML</strong> — train ML models with SQL</li>
+          <li><strong>BigQuery Omni</strong> — query data in AWS S3 or Azure Blob without moving it</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Cost Optimization</h3>
+        <ul>
+          <li><strong>On-demand pricing</strong> — pay per byte scanned. Use partitioning + clustering to reduce scans.</li>
+          <li><strong>Capacity pricing (slots)</strong> — purchase dedicated slots (100-slot increments). Predictable cost for heavy users.</li>
+          <li><strong>Flex slots</strong> — purchase slots for short periods (minutes) for burst workloads.</li>
+          <li>Use column selection (<code>SELECT col</code> not <code>SELECT *</code>) to reduce scanned bytes.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip">
+      <strong>Exam Tip — Partitioning vs Clustering</strong>
+      Partitioning eliminates entire partitions from a scan (date filter on date-partitioned table). Clustering sorts within partitions — effective when filtering by the clustered columns. Use both together for maximum cost efficiency.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Pub/Sub</h2>
+    <p>Globally scalable, durable message queue. Decouples producers from consumers.</p>
+    <div class="grid-2">
+      <div>
+        <h3>Core Concepts</h3>
+        <ul>
+          <li><strong>Topic</strong> — publishers send messages here</li>
+          <li><strong>Subscription</strong> — consumers pull from or receive pushes of messages</li>
+          <li><strong>Push subscription</strong> — Pub/Sub sends messages to an HTTPS endpoint</li>
+          <li><strong>Pull subscription</strong> — consumer polls for messages</li>
+          <li>Messages retained up to 7 days (configurable)</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reliability Features</h3>
+        <ul>
+          <li><strong>Dead-letter topics</strong> — messages that fail delivery after N attempts go to a DLQ</li>
+          <li><strong>Exactly-once delivery</strong> — enable at subscription level to prevent duplicates</li>
+          <li><strong>Message ordering</strong> — messages with the same ordering key delivered in order</li>
+          <li>At-least-once by default (idempotent consumers recommended)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip">
+      <strong>Exam Pattern</strong>
+      Any scenario involving: event-driven decoupling, fan-out to multiple consumers, streaming ingest from IoT/apps → Pub/Sub is almost always in the answer. Often combined with Dataflow for processing.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Dataflow</h2>
+    <p>Managed Apache Beam service for batch and stream data processing. Fully managed — no cluster to provision.</p>
+    <ul>
+      <li>Write pipelines in Python, Java, or Go using the Apache Beam SDK.</li>
+      <li>Same code runs in both batch and streaming mode (unified model).</li>
+      <li><strong>Exactly-once processing</strong> for streaming pipelines.</li>
+      <li>Autoscales workers based on throughput.</li>
+      <li>Use for: ETL, real-time analytics, log processing, ML feature engineering.</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dataflow vs Dataproc</th><th>Dataflow</th><th>Dataproc</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Programming model</strong></td><td>Apache Beam (managed)</td><td>Hadoop / Spark ecosystem</td></tr>
+          <tr><td><strong>Cluster management</strong></td><td>None — fully serverless</td><td>You manage clusters (or use Serverless Dataproc)</td></tr>
+          <tr><td><strong>Best for</strong></td><td>New pipelines, ETL, streaming</td><td>Existing Hadoop/Spark workloads, migration</td></tr>
+          <tr><td><strong>Streaming</strong></td><td>First-class, exactly-once</td><td>Structured Streaming with Spark</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <strong>Exam Tip</strong>
+      New pipeline from scratch → Dataflow. Migrating existing Spark/Hadoop jobs from on-prem → Dataproc. "Existing Hadoop ecosystem" is the keyword for Dataproc.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Dataproc</h2>
+    <ul>
+      <li>Managed Hadoop / Spark cluster service.</li>
+      <li>Create clusters in 90 seconds; ephemeral clusters reduce cost.</li>
+      <li><strong>Dataproc Serverless</strong> — submit Spark jobs without managing clusters; auto-scales.</li>
+      <li>Integrates with GCS (use as HDFS replacement), BigQuery, Bigtable.</li>
+      <li>Best for: existing Spark/Hive workloads, data science teams already using PySpark.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Other Data Services</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Service</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Datastream</strong></td><td>Change Data Capture (CDC) — replicate data changes from MySQL, PostgreSQL, Oracle to BigQuery or GCS in near real-time</td></tr>
+          <tr><td><strong>Data Fusion</strong></td><td>Managed ETL pipeline builder with a visual UI. Based on CDAP. Good for business users / non-engineers building pipelines.</td></tr>
+          <tr><td><strong>Looker / Looker Studio</strong></td><td>Looker: enterprise BI with LookML semantic layer. Looker Studio: free drag-and-drop reports (formerly Data Studio).</td></tr>
+          <tr><td><strong>Analytics Hub</strong></td><td>Securely share BigQuery datasets across organizations (data marketplace).</td></tr>
+          <tr><td><strong>BigQuery Data Transfer Service</strong></td><td>Scheduled automated imports from Google Ads, YouTube, Campaign Manager into BigQuery.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="security.html">&#8592; Security</a>
+    <a class="btn btn-primary" href="ai-ml.html">AI &amp; ML &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>

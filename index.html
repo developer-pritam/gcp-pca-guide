@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GCP Professional Cloud Architect — Study Guide</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span>GCP PCA Guide</span>
+    <button class="close-btn" id="closeBtn">&#x2715;</button>
+  </div>
+  <div class="nav-links">
+    <a href="index.html" class="active">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="pages/organization.html">Resource Hierarchy</a>
+    <a href="pages/iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="pages/compute.html">Compute</a>
+    <a href="pages/storage.html">Storage</a>
+    <a href="pages/databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="pages/networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="pages/security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="pages/analytics.html">Analytics</a>
+    <a href="pages/ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="pages/monitoring.html">Monitoring</a>
+    <a href="pages/reliability.html">Reliability</a>
+    <a href="pages/cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="pages/cost.html">Cost</a>
+    <a href="pages/migration.html">Migration</a>
+    <a href="pages/case-studies.html">Case Studies</a>
+    <a href="pages/cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>GCP Professional Cloud Architect</h1>
+  <p class="page-subtitle">Complete study guide — Updated for exam v6.1 (October 2025)</p>
+
+  <div class="card">
+    <h2>About the Exam</h2>
+    <div class="grid-2">
+      <div>
+        <p><strong>Questions:</strong> 50–60 (multiple choice &amp; multiple select)</p>
+        <p><strong>Duration:</strong> 2 hours</p>
+        <p><strong>Format:</strong> Remote or onsite proctored</p>
+        <p><strong>Cost:</strong> $200 USD</p>
+      </div>
+      <div>
+        <p><strong>Recommended experience:</strong> 3+ years industry, 1+ year on GCP</p>
+        <p><strong>Case studies:</strong> 4 scenarios (AI-integrated)</p>
+        <p><strong>Version:</strong> 6.1 — includes Vertex AI, Gemini, WAF</p>
+        <p><strong>Passing score:</strong> Not publicly disclosed (~70%)</p>
+      </div>
+    </div>
+    <div class="tip">
+      <strong>What's new in v6.1</strong>
+      Vertex AI &amp; Gemini heavily featured. Well-Architected Framework now required. Terraform/IaC is explicit. Cloud Run replaced App Engine as primary serverless option. New case studies: Altostrat Media, Cymbal Retail, KnightMotives. Securing AI is now a tested topic.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Exam Domains &amp; Weights</h2>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:0.88rem;font-weight:600;">1. Designing &amp; planning cloud solution architecture</span>
+          <span style="font-size:0.88rem;color:var(--primary);font-weight:700;">~24%</span>
+        </div>
+        <div style="height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;">
+          <div style="width:24%;height:100%;background:var(--primary);border-radius:4px;"></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:0.88rem;font-weight:600;">2. Managing &amp; provisioning cloud infrastructure</span>
+          <span style="font-size:0.88rem;color:#8b5cf6;font-weight:700;">~15%</span>
+        </div>
+        <div style="height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;">
+          <div style="width:15%;height:100%;background:#8b5cf6;border-radius:4px;"></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:0.88rem;font-weight:600;">3. Designing for security &amp; compliance</span>
+          <span style="font-size:0.88rem;color:var(--danger);font-weight:700;">~18%</span>
+        </div>
+        <div style="height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;">
+          <div style="width:18%;height:100%;background:var(--danger);border-radius:4px;"></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:0.88rem;font-weight:600;">4. Analyzing &amp; optimizing technical/business processes</span>
+          <span style="font-size:0.88rem;color:var(--warning);font-weight:700;">~18%</span>
+        </div>
+        <div style="height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;">
+          <div style="width:18%;height:100%;background:var(--warning);border-radius:4px;"></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:0.88rem;font-weight:600;">5. Managing implementation</span>
+          <span style="font-size:0.88rem;color:var(--accent);font-weight:700;">~15%</span>
+        </div>
+        <div style="height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;">
+          <div style="width:15%;height:100%;background:var(--accent);border-radius:4px;"></div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:0.88rem;font-weight:600;">6. Ensuring solution &amp; operations reliability</span>
+          <span style="font-size:0.88rem;color:#f472b6;font-weight:700;">~10%</span>
+        </div>
+        <div style="height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;">
+          <div style="width:10%;height:100%;background:#f472b6;border-radius:4px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Case Studies</h2>
+    <p style="margin-bottom:14px;">Four case studies appear on the exam. They are open-book during the test — understand the patterns, not the names.</p>
+
+    <div style="border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1rem;color:var(--primary);">Altostrat Media</h3>
+        <span style="font-size:0.75rem;color:var(--text-muted);">Media &amp; Content</span>
+      </div>
+      <p style="font-size:0.85rem;margin-bottom:8px;">Large media company modernizing a content library (video, audio, articles) with Gen AI features and cloud-native delivery.</p>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:6px;"><strong style="color:#e2e8f0;">Key needs:</strong> Global video delivery, AI content tagging &amp; search, personalised recommendations, reduce on-prem media processing costs.</p>
+      <p style="font-size:0.82rem;color:var(--text-muted);"><strong style="color:#e2e8f0;">Key services:</strong> Cloud Storage + Cloud CDN, Video Intelligence API, Vertex AI Agent Builder, Pub/Sub → Dataflow → BigQuery, Transcoder API + Cloud Run</p>
+    </div>
+
+    <div style="border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1rem;color:var(--primary);">Cymbal Retail</h3>
+        <span style="font-size:0.75rem;color:var(--text-muted);">E-Commerce</span>
+      </div>
+      <p style="font-size:0.85rem;margin-bottom:8px;">Large retailer adding Gen AI to product search and customer support. Must handle 10x traffic spikes (Black Friday). PCI DSS required.</p>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:6px;"><strong style="color:#e2e8f0;">Key needs:</strong> AI product search (natural language), Gen AI chatbot, demand forecasting, autoscale for peaks, PCI DSS compliance.</p>
+      <p style="font-size:0.82rem;color:var(--text-muted);"><strong style="color:#e2e8f0;">Key services:</strong> Vertex AI Agent Builder (Retail Search), Gemini chatbot, BigQuery ML forecasting, GKE Autopilot + HPA, Cloud KMS HSM + VPC Service Controls + Sensitive Data Protection</p>
+    </div>
+
+    <div style="border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1rem;color:var(--primary);">EHR Healthcare</h3>
+        <span style="font-size:0.75rem;color:var(--text-muted);">Healthcare SaaS</span>
+      </div>
+      <p style="font-size:0.85rem;margin-bottom:8px;">Electronic Health Records SaaS migrating from on-prem to GCP. Multi-tenant, serving thousands of hospitals. HIPAA compliance is non-negotiable.</p>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:6px;"><strong style="color:#e2e8f0;">Key needs:</strong> HIPAA compliance (BAA), PHI encryption at rest &amp; in transit, audit logging for all PHI access, HA + DR, multi-tenant isolation.</p>
+      <p style="font-size:0.82rem;color:var(--text-muted);"><strong style="color:#e2e8f0;">Key services:</strong> CMEK + Cloud KMS HSM, Cloud Audit Logs (Data Access) → GCS, Separate projects per tenant + VPC SC, Cloud SQL HA / AlloyDB, Cloud Interconnect (not public internet for PHI)</p>
+    </div>
+
+    <div style="border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1rem;color:var(--primary);">KnightMotives Automotive</h3>
+        <span style="font-size:0.75rem;color:var(--text-muted);">IoT &amp; Analytics</span>
+      </div>
+      <p style="font-size:0.85rem;margin-bottom:8px;">Automotive manufacturer with millions of connected vehicles streaming telemetry. Wants predictive maintenance, safety alerts, and long-term analytics.</p>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:6px;"><strong style="color:#e2e8f0;">Key needs:</strong> Ingest millions of events/sec, real-time anomaly detection, predictive maintenance ML, time-series storage, global low-latency ingestion.</p>
+      <p style="font-size:0.82rem;color:var(--text-muted);"><strong style="color:#e2e8f0;">Key services:</strong> Pub/Sub (global ingestion) → Dataflow (stream processing) → Bigtable (time series) + BigQuery (analytics), Vertex AI Pipelines (predictive maintenance models)</p>
+    </div>
+
+    <div style="text-align:center;margin-top:4px;">
+      <a href="pages/case-studies.html" class="btn btn-primary" style="display:inline-flex;">View full architecture breakdowns &#8594;</a>
+    </div>
+
+    <div class="tip" style="margin-top:16px;">
+      <strong>Exam Strategy</strong>
+      Questions test your ability to choose the right GCP service for stated business and technical constraints — apply principles, not company facts. These case studies are open during the exam.
+    </div>
+  </div>
+
+  <h2 class="section-title">Study Topics</h2>
+  <div class="home-grid">
+    <a class="home-card" href="pages/organization.html">
+      <h3>Resource Hierarchy</h3>
+      <p>Org, Folders, Projects, Org Policies, Billing</p>
+    </a>
+    <a class="home-card" href="pages/iam.html">
+      <h3>IAM</h3>
+      <p>Roles, Service Accounts, WIF, Conditions</p>
+    </a>
+    <a class="home-card" href="pages/compute.html">
+      <h3>Compute</h3>
+      <p>GCE, GKE, Cloud Run, Functions, decision tree</p>
+    </a>
+    <a class="home-card" href="pages/storage.html">
+      <h3>Storage</h3>
+      <p>GCS classes, Persistent Disk, Filestore</p>
+    </a>
+    <a class="home-card" href="pages/databases.html">
+      <h3>Databases</h3>
+      <p>Cloud SQL, AlloyDB, Spanner, Firestore, Bigtable</p>
+    </a>
+    <a class="home-card" href="pages/networking.html">
+      <h3>Networking</h3>
+      <p>VPC, Load Balancers, Hybrid, DNS, NAT</p>
+    </a>
+    <a class="home-card" href="pages/security.html">
+      <h3>Security</h3>
+      <p>KMS, Secret Manager, Armor, VPC SC, Zero-trust</p>
+    </a>
+    <a class="home-card" href="pages/analytics.html">
+      <h3>Analytics</h3>
+      <p>BigQuery, Dataflow, Pub/Sub, Dataproc</p>
+    </a>
+    <a class="home-card" href="pages/ai-ml.html">
+      <h3>AI &amp; ML <span class="badge badge-new">New</span></h3>
+      <p>Vertex AI, Gemini, Model Garden, Securing AI</p>
+    </a>
+    <a class="home-card" href="pages/monitoring.html">
+      <h3>Monitoring</h3>
+      <p>Cloud Monitoring, Logging, SLIs/SLOs, WAF</p>
+    </a>
+    <a class="home-card" href="pages/reliability.html">
+      <h3>Reliability</h3>
+      <p>RPO/RTO, HA patterns, DR strategies, Backup</p>
+    </a>
+    <a class="home-card" href="pages/cicd.html">
+      <h3>CI/CD</h3>
+      <p>Cloud Build, Artifact Registry, Cloud Deploy, IaC</p>
+    </a>
+    <a class="home-card" href="pages/cost.html">
+      <h3>Cost</h3>
+      <p>CUDs, Spot VMs, rightsizing, FinOps</p>
+    </a>
+    <a class="home-card" href="pages/migration.html">
+      <h3>Migration <span class="badge badge-new">New</span></h3>
+      <p>Migration Center, VMware Engine, DMS</p>
+    </a>
+    <a class="home-card" href="pages/case-studies.html">
+      <h3>Case Studies <span class="badge badge-new">New</span></h3>
+      <p>Altostrat, Cymbal, EHR Healthcare, KnightMotives</p>
+    </a>
+    <a class="home-card" href="pages/cheatsheet.html">
+      <h3>Cheatsheet</h3>
+      <p>Quick decision tables, key comparisons</p>
+    </a>
+  </div>
+
+  <div class="card">
+    <h2>Well-Architected Framework <span class="badge badge-new">Now Required</span></h2>
+    <p>Google's WAF pillars are now woven throughout all exam objectives. Know all six:</p>
+    <div class="grid-3" style="margin-top:12px;">
+      <div class="mini-card"><h4>Operational Excellence</h4><p>Automation, IaC, monitoring, runbooks</p></div>
+      <div class="mini-card"><h4>Security</h4><p>Least privilege, defence-in-depth, encryption</p></div>
+      <div class="mini-card"><h4>Reliability</h4><p>HA, DR, fault tolerance, SLOs</p></div>
+      <div class="mini-card"><h4>Performance Efficiency</h4><p>Right-sizing, autoscaling, caching</p></div>
+      <div class="mini-card"><h4>Cost Optimization</h4><p>CUDs, rightsizing, lifecycle policies</p></div>
+      <div class="mini-card"><h4>Sustainability</h4><p>Carbon-aware regions, efficiency, waste reduction</p></div>
+    </div>
+  </div>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reliability | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>Reliability &amp; High Availability</h1>
+  <p class="page-subtitle">Zones, regions, RPO/RTO, DR strategies, and Backup</p>
+
+  <div class="card">
+    <h2>GCP Zones, Regions, and Multi-Region</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Scope</th><th>Definition</th><th>SLA Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Zone</strong></td><td>Single physical data center. Lowest latency within a region.</td><td>GCE zonal: 99.99% per MIG with multiple zones</td></tr>
+          <tr><td><strong>Region</strong></td><td>3+ zones in a geographic area (e.g., <code>us-central1</code>). Zones &lt;10ms apart.</td><td>Cloud SQL HA: 99.95%</td></tr>
+          <tr><td><strong>Multi-Region</strong></td><td>Multiple regions (e.g., <code>us</code> multi-region for GCS). Highest geo-redundancy.</td><td>GCS multi-region: 99.95%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <strong>Exam Pattern</strong>
+      "Survive a zone failure" → regional resource (Regional MIG, Cloud SQL HA). "Survive a region failure" → multi-region resource or cross-region replication. Know the minimum scope for the scenario.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>RPO and RTO</h2>
+    <div class="grid-2">
+      <div>
+        <h3>RPO — Recovery Point Objective</h3>
+        <p>How much data can you afford to lose?</p>
+        <p>RPO = the maximum acceptable age of the most recent backup/snapshot.</p>
+        <p>RPO = 0 → synchronous replication, no data loss tolerated.</p>
+        <p>RPO = 24h → daily backups are sufficient.</p>
+      </div>
+      <div>
+        <h3>RTO — Recovery Time Objective</h3>
+        <p>How quickly must the system be restored?</p>
+        <p>RTO = 0 → active-active, no downtime tolerated.</p>
+        <p>RTO = 4h → a 4-hour restoration process is acceptable.</p>
+        <p>Lower RTO = more expensive solution.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>DR Strategy Spectrum</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 560 120" xmlns="http://www.w3.org/2000/svg" style="max-width:540px;">
+        <!-- Axis -->
+        <line x1="20" y1="80" x2="540" y2="80" stroke="#374151" stroke-width="1.5"/>
+        <text x="20" y="100" fill="#9ca3af" font-size="9" font-family="sans-serif">High RPO/RTO</text>
+        <text x="480" y="100" fill="#9ca3af" font-size="9" font-family="sans-serif">Low RPO/RTO</text>
+        <text x="20" y="112" fill="#6b7280" font-size="8.5" font-family="sans-serif">Lowest cost</text>
+        <text x="490" y="112" fill="#6b7280" font-size="8.5" font-family="sans-serif">Highest cost</text>
+        <!-- Boxes -->
+        <rect x="20" y="30" width="118" height="44" rx="6" fill="#1c2533" stroke="#374151" stroke-width="1.5"/>
+        <text x="79" y="48" text-anchor="middle" fill="#9ca3af" font-size="9.5" font-weight="bold" font-family="sans-serif">Backup &amp; Restore</text>
+        <text x="79" y="62" text-anchor="middle" fill="#6b7280" font-size="8.5" font-family="sans-serif">GCS snapshots/backups</text>
+        <line x1="79" y1="74" x2="79" y2="80" stroke="#374151" stroke-width="1"/>
+        <rect x="152" y="30" width="118" height="44" rx="6" fill="#14532d" stroke="#10b981" stroke-width="1.5"/>
+        <text x="211" y="48" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="bold" font-family="sans-serif">Pilot Light</text>
+        <text x="211" y="62" text-anchor="middle" fill="#a7f3d0" font-size="8.5" font-family="sans-serif">Minimal warm standby</text>
+        <line x1="211" y1="74" x2="211" y2="80" stroke="#374151" stroke-width="1"/>
+        <rect x="284" y="30" width="118" height="44" rx="6" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="343" y="48" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="bold" font-family="sans-serif">Warm Standby</text>
+        <text x="343" y="62" text-anchor="middle" fill="#60a5fa" font-size="8.5" font-family="sans-serif">Scaled-down ready replica</text>
+        <line x1="343" y1="74" x2="343" y2="80" stroke="#374151" stroke-width="1"/>
+        <rect x="416" y="30" width="124" height="44" rx="6" fill="#3b1d6b" stroke="#8b5cf6" stroke-width="1.5"/>
+        <text x="478" y="48" text-anchor="middle" fill="#c4b5fd" font-size="9.5" font-weight="bold" font-family="sans-serif">Hot Standby</text>
+        <text x="478" y="62" text-anchor="middle" fill="#ddd6fe" font-size="8.5" font-family="sans-serif">Active-active, near-zero</text>
+        <line x1="478" y1="74" x2="478" y2="80" stroke="#374151" stroke-width="1"/>
+        <text x="280" y="15" text-anchor="middle" fill="#6b7280" font-size="9" font-family="sans-serif">&#9664; Trade RPO/RTO for cost &#9654;</text>
+      </svg>
+      <p class="diagram-caption">DR strategies — trading cost for lower RPO and RTO</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Strategy</th><th>RPO</th><th>RTO</th><th>GCP Approach</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Backup &amp; Restore</strong></td><td>Hours–days</td><td>Hours</td><td>Cloud Storage backups, disk snapshots, Cloud SQL automated backups</td></tr>
+          <tr><td><strong>Pilot Light</strong></td><td>Minutes</td><td>10–60 min</td><td>Replicated data, minimal compute off (scale up on DR event)</td></tr>
+          <tr><td><strong>Warm Standby</strong></td><td>Seconds–minutes</td><td>Minutes</td><td>Scaled-down replica running in DR region; scale up on failover</td></tr>
+          <tr><td><strong>Hot Standby (Active-Active)</strong></td><td>~0</td><td>~0</td><td>Global Load Balancer + Spanner (multi-region) or Cloud Run multi-region</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Backup and DR Service <span class="badge badge-new">New in v6.1</span></h2>
+    <p>Google's centralized managed backup solution — a unified service to protect VMs, databases, and file systems.</p>
+    <ul>
+      <li><strong>Backup plans</strong> — define backup schedules, retention, and consistency requirements.</li>
+      <li><strong>Backup vaults</strong> — immutable, tamper-proof backup storage. Protects against ransomware.</li>
+      <li>Supports: Compute Engine VMs, Cloud SQL, SAP HANA, VMware Engine.</li>
+      <li>Centralized visibility across all projects from a single management plane.</li>
+    </ul>
+    <div class="note">
+      <strong>vs Manual Snapshots</strong>
+      Manual disk snapshots exist but require scripting and are per-VM. Backup and DR service provides policy-based, centralized backup management at scale — the preferred answer for enterprise backup requirements.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>HA Patterns for Common Services</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Service</th><th>HA Configuration</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Compute Engine</strong></td><td>Regional Managed Instance Group + Regional Load Balancer</td></tr>
+          <tr><td><strong>Cloud SQL</strong></td><td>Enable HA (adds standby in another zone); use read replicas for read scaling</td></tr>
+          <tr><td><strong>AlloyDB</strong></td><td>Built-in multi-zone HA; read pool instances for read scaling</td></tr>
+          <tr><td><strong>Spanner</strong></td><td>Multi-region config for 99.999% SLA and multi-region writes</td></tr>
+          <tr><td><strong>GKE</strong></td><td>Regional cluster (nodes across 3 zones); Autopilot is regional by default</td></tr>
+          <tr><td><strong>Cloud Run</strong></td><td>Always regional (multi-zone by default); use Global LB for multi-region</td></tr>
+          <tr><td><strong>Cloud Storage</strong></td><td>Multi-region or dual-region bucket</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Designing for Failure</h2>
+    <h3>Retry with Exponential Backoff</h3>
+    <p>When a service call fails, retry with increasing wait times (1s, 2s, 4s, 8s…) plus jitter. Prevents thundering herd. Use for: Pub/Sub, Cloud SQL, external APIs.</p>
+
+    <h3>Circuit Breaker Pattern</h3>
+    <p>Track failure rates. If failures exceed a threshold, "open" the circuit and fail fast (don't make calls). After a timeout, try again ("half-open"). Prevents cascading failures.</p>
+
+    <h3>Health Checks</h3>
+    <ul>
+      <li><strong>Liveness probe</strong> — is the app alive? Restart if not.</li>
+      <li><strong>Readiness probe</strong> — is the app ready to serve traffic? Remove from LB rotation if not.</li>
+      <li>Configure on GKE pods and MIG auto-healing.</li>
+    </ul>
+
+    <h3>Canary and Blue/Green Deployments</h3>
+    <ul>
+      <li><strong>Canary</strong> — send a small % of traffic to new version, monitor errors, then gradually increase. Cloud Deploy supports this.</li>
+      <li><strong>Blue/Green</strong> — two identical environments; switch traffic instantly. Easy rollback.</li>
+    </ul>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="monitoring.html">&#8592; Monitoring</a>
+    <a class="btn btn-primary" href="cicd.html">CI/CD &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>

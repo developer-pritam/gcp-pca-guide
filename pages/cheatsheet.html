@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cheatsheet | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>Cheatsheet — Quick Reference</h1>
+  <p class="page-subtitle">Decision tables and key comparisons for exam day</p>
+
+  <div class="card">
+    <h2>Compute — When to Use What</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Keyword / Scenario</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>Full OS control, custom kernel, GPU, SAP HANA</td><td><strong>Compute Engine</strong></td></tr>
+          <tr><td>Stateless HTTP container, microservice API</td><td><strong>Cloud Run</strong></td></tr>
+          <tr><td>Kubernetes, complex microservices, stateful workloads</td><td><strong>GKE</strong></td></tr>
+          <tr><td>Event-driven function, Pub/Sub trigger, webhook</td><td><strong>Cloud Functions</strong></td></tr>
+          <tr><td>Legacy App Engine app (existing)</td><td><strong>App Engine</strong> (but prefer Cloud Run for new)</td></tr>
+          <tr><td>Batch job, ML training, fault-tolerant, 60–91% cheaper</td><td><strong>Spot VMs</strong></td></tr>
+          <tr><td>Scale # of VMs automatically, HA across zones</td><td><strong>Managed Instance Group (MIG)</strong></td></tr>
+          <tr><td>Scale Pod replicas based on CPU/traffic</td><td><strong>HPA (Horizontal Pod Autoscaler)</strong></td></tr>
+          <tr><td>Right-size CPU/memory of individual Pods</td><td><strong>VPA (Vertical Pod Autoscaler)</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Database — When to Use What</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Keyword / Scenario</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>MySQL / PostgreSQL / SQL Server, up to ~30 TB, regional</td><td><strong>Cloud SQL</strong></td></tr>
+          <tr><td>High-performance PostgreSQL, OLTP + analytics, &gt;30 TB</td><td><strong>AlloyDB</strong></td></tr>
+          <tr><td>Global relational, horizontal scale, 99.999% SLA, strong consistency</td><td><strong>Cloud Spanner</strong></td></tr>
+          <tr><td>Document DB, mobile app, real-time updates, offline sync</td><td><strong>Firestore</strong></td></tr>
+          <tr><td>IoT telemetry, time series, petabyte-scale NoSQL, HBase</td><td><strong>Bigtable</strong></td></tr>
+          <tr><td>In-memory cache, session storage, Redis features</td><td><strong>Memorystore for Redis</strong></td></tr>
+          <tr><td>High-throughput simple cache, multi-threaded</td><td><strong>Memorystore for Memcached</strong></td></tr>
+          <tr><td>Data warehouse, OLAP, serverless SQL analytics</td><td><strong>BigQuery</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Storage — When to Use What</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Keyword / Scenario</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>Images, videos, backups, data lake, static web hosting</td><td><strong>Cloud Storage (GCS)</strong></td></tr>
+          <tr><td>Rarely accessed data (legal holds, compliance archives)</td><td><strong>GCS Archive class</strong></td></tr>
+          <tr><td>VM boot disk, general block storage</td><td><strong>Persistent Disk (Balanced or SSD)</strong></td></tr>
+          <tr><td>Highest IOPS, ephemeral scratch space, caching</td><td><strong>Local SSD</strong></td></tr>
+          <tr><td>Shared NFS file system for multiple VMs or GKE pods</td><td><strong>Filestore</strong></td></tr>
+          <tr><td>High-performance block with independent IOPS provisioning</td><td><strong>Hyperdisk</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Networking — When to Use What</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Keyword / Scenario</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>Public HTTP(S), global users, Cloud CDN, Cloud Armor</td><td><strong>Global External HTTP(S) Load Balancer</strong></td></tr>
+          <tr><td>Internal microservices within VPC over HTTP</td><td><strong>Internal HTTP(S) Load Balancer</strong></td></tr>
+          <tr><td>Non-HTTP, preserve client IP, UDP</td><td><strong>External Network TCP/UDP LB (passthrough)</strong></td></tr>
+          <tr><td>Encrypted hybrid connection, small bandwidth, lower cost</td><td><strong>HA VPN</strong></td></tr>
+          <tr><td>High bandwidth (&gt;1 Gbps) hybrid connection, SLA required</td><td><strong>Dedicated/Partner Cloud Interconnect</strong></td></tr>
+          <tr><td>VMs with no external IP need internet access (outbound only)</td><td><strong>Cloud NAT</strong></td></tr>
+          <tr><td>Centralize networking for multiple projects</td><td><strong>Shared VPC</strong></td></tr>
+          <tr><td>Connect two independent VPCs</td><td><strong>VPC Peering</strong></td></tr>
+          <tr><td>Enforce firewall rules across entire org</td><td><strong>Hierarchical Firewall Policies</strong></td></tr>
+          <tr><td>Cloud Run needs to reach private VPC resources</td><td><strong>Direct VPC Egress</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Security — When to Use What</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Keyword / Scenario</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>Manage encryption keys, rotate, FIPS 140-2</td><td><strong>Cloud KMS</strong> (HSM mode for hardware-backed)</td></tr>
+          <tr><td>Store API keys, database passwords, secrets</td><td><strong>Secret Manager</strong></td></tr>
+          <tr><td>Prevent data exfiltration from GCP services</td><td><strong>VPC Service Controls</strong></td></tr>
+          <tr><td>DDoS protection, WAF for public app, block SQL injection</td><td><strong>Cloud Armor</strong></td></tr>
+          <tr><td>Zero-trust access to internal apps without VPN</td><td><strong>Identity-Aware Proxy (IAP)</strong></td></tr>
+          <tr><td>Block unauthorized container images from deploying</td><td><strong>Binary Authorization</strong></td></tr>
+          <tr><td>Find/redact PII in data or AI outputs</td><td><strong>Sensitive Data Protection</strong></td></tr>
+          <tr><td>Prevent prompt injections and jailbreaks on LLM</td><td><strong>Model Armor</strong></td></tr>
+          <tr><td>External workloads access GCP without SA keys</td><td><strong>Workload Identity Federation</strong></td></tr>
+          <tr><td>Restrict GCP resource creation to specific regions</td><td><strong>Org Policy: gcp.resourceLocations</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Analytics &amp; AI — When to Use What</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Keyword / Scenario</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td>Serverless SQL analytics, data warehouse, BI</td><td><strong>BigQuery</strong></td></tr>
+          <tr><td>Stream + batch ETL, Apache Beam, Pub/Sub processing</td><td><strong>Dataflow</strong></td></tr>
+          <tr><td>Existing Spark/Hadoop jobs, migration from on-prem</td><td><strong>Dataproc</strong></td></tr>
+          <tr><td>Event streaming, decoupling, fan-out messaging</td><td><strong>Pub/Sub</strong></td></tr>
+          <tr><td>CDC replication from database to BigQuery</td><td><strong>Datastream</strong></td></tr>
+          <tr><td>Foundation model / LLM (Gemini), RAG chatbot</td><td><strong>Vertex AI Agent Builder + Gemini</strong></td></tr>
+          <tr><td>Train custom ML model, MLOps pipeline</td><td><strong>Vertex AI Pipelines + Training</strong></td></tr>
+          <tr><td>Pre-built AI API (vision, speech, NLP)</td><td><strong>Vision AI / Speech-to-Text / Natural Language API</strong></td></tr>
+          <tr><td>Large-scale model training (billions of parameters)</td><td><strong>AI Hypercomputer (TPUs/GPUs)</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Reliability &amp; DR — Key Numbers</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concept</th><th>Remember</th></tr></thead>
+        <tbody>
+          <tr><td><strong>RPO</strong></td><td>Recovery Point Objective — how much data can be lost. RPO=0 → sync replication.</td></tr>
+          <tr><td><strong>RTO</strong></td><td>Recovery Time Objective — how fast must system recover. RTO=0 → active-active.</td></tr>
+          <tr><td><strong>Spanner SLA</strong></td><td>99.999% (5 nines) with multi-region. No planned downtime.</td></tr>
+          <tr><td><strong>Cloud SQL HA</strong></td><td>99.95% — standby in another zone, auto-failover.</td></tr>
+          <tr><td><strong>GCS multi-region</strong></td><td>99.95% — replicated across at least 2 regions.</td></tr>
+          <tr><td><strong>SLO vs SLA</strong></td><td>SLO = internal target (stricter). SLA = external promise (consequences if breached).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cost — Key Rules</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Scenario</th><th>Optimization</th></tr></thead>
+        <tbody>
+          <tr><td>Predictable, stable long-running VMs</td><td><strong>Committed Use Discounts (CUDs)</strong> — up to 57%</td></tr>
+          <tr><td>Batch / fault-tolerant / interruptible workloads</td><td><strong>Spot VMs</strong> — up to 91% cheaper</td></tr>
+          <tr><td>VMs running &gt;25% of the month automatically</td><td><strong>Sustained Use Discounts</strong> — up to 30%, no action needed</td></tr>
+          <tr><td>BigQuery — reduce cost</td><td><strong>Partition + cluster tables</strong>; use column filters; avoid SELECT *</td></tr>
+          <tr><td>GCS cold data rarely accessed</td><td><strong>Nearline/Coldline/Archive class</strong> + lifecycle rules</td></tr>
+          <tr><td>Chargeback to teams</td><td><strong>Labels</strong> + BigQuery billing export</td></tr>
+          <tr><td>Prevent overspend</td><td><strong>Budget alerts</strong> + Pub/Sub → Cloud Function to cap spend</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Migration Strategies at a Glance</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Strategy</th><th>Code Change</th><th>Keyword</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Rehost</strong></td><td>None</td><td>"lift and shift", "move VMs as-is"</td></tr>
+          <tr><td><strong>Replatform</strong></td><td>Minimal</td><td>"minimal changes", "managed services", "move to Cloud SQL"</td></tr>
+          <tr><td><strong>Refactor</strong></td><td>Significant</td><td>"cloud-native", "microservices", "re-architect"</td></tr>
+          <tr><td><strong>Repurchase</strong></td><td>App replaced</td><td>"move to SaaS", "drop existing app"</td></tr>
+          <tr><td><strong>Retire</strong></td><td>None</td><td>"decommission", "no longer needed"</td></tr>
+          <tr><td><strong>Retain</strong></td><td>None</td><td>"keep on-prem", "too complex", "compliance"</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>High-Frequency Exam Patterns</h2>
+    <ul>
+      <li><strong>"Enforce across all projects in org"</strong> → Org Policy (for what is allowed) or Hierarchical Firewall Policy (for network rules)</li>
+      <li><strong>"Scale to zero, no infrastructure to manage"</strong> → Cloud Run or Cloud Functions</li>
+      <li><strong>"Need global users, low latency reads"</strong> → Global LB + Cloud CDN, or Spanner for DB</li>
+      <li><strong>"Migrate Hadoop/Spark workloads"</strong> → Dataproc (not Dataflow — that's for new pipelines)</li>
+      <li><strong>"Prevent external users from accessing GCP services"</strong> → VPC Service Controls (not just firewall rules)</li>
+      <li><strong>"External CI/CD system needs GCP access"</strong> → Workload Identity Federation (not service account keys)</li>
+      <li><strong>"Highly available database, survive zone failure"</strong> → Cloud SQL HA, AlloyDB, or Spanner</li>
+      <li><strong>"VMware workloads, can't replatform"</strong> → Google Cloud VMware Engine</li>
+      <li><strong>"Chatbot that uses your own data"</strong> → Vertex AI Agent Builder with RAG data store</li>
+      <li><strong>"Bigtable slow writes"</strong> → Row key hotspotting — redesign row key</li>
+      <li><strong>"Compliance: data must stay in EU"</strong> → Org Policy gcp.resourceLocations + data residency bucket</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Well-Architected Framework — Quick Reference</h2>
+    <div class="grid-3">
+      <div class="mini-card">
+        <h4>Operational Excellence</h4>
+        <p>IaC (Terraform), CI/CD, monitoring, runbooks, game days</p>
+      </div>
+      <div class="mini-card">
+        <h4>Security</h4>
+        <p>Least privilege, defence-in-depth, CMEK, VPC SC, zero-trust</p>
+      </div>
+      <div class="mini-card">
+        <h4>Reliability</h4>
+        <p>Multi-zone HA, DR testing, SLOs, error budgets, chaos eng</p>
+      </div>
+      <div class="mini-card">
+        <h4>Performance</h4>
+        <p>Right-sizing, autoscaling, caching, Bigtable/Spanner for scale</p>
+      </div>
+      <div class="mini-card">
+        <h4>Cost</h4>
+        <p>CUDs, Spot VMs, lifecycle rules, rightsizing, labels/chargeback</p>
+      </div>
+      <div class="mini-card">
+        <h4>Sustainability</h4>
+        <p>Carbon-aware regions, reduce waste, choose efficient services</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="case-studies.html">&#8592; Case Studies</a>
+    <a class="btn btn-primary" href="../index.html">Home &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CI/CD | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>CI/CD &amp; DevOps</h1>
+  <p class="page-subtitle">Cloud Build, Artifact Registry, Cloud Deploy, IaC, and supply chain security</p>
+
+  <div class="card">
+    <h2>CI/CD Pipeline on GCP</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 580 90" xmlns="http://www.w3.org/2000/svg" style="max-width:560px;">
+        <rect x="10" y="25" width="90" height="40" rx="6" fill="#1c2533" stroke="#374151" stroke-width="1.5"/>
+        <text x="55" y="42" text-anchor="middle" fill="#d1d5db" font-size="10" font-weight="bold" font-family="sans-serif">Source</text>
+        <text x="55" y="57" text-anchor="middle" fill="#9ca3af" font-size="9" font-family="sans-serif">Cloud Source / GitHub</text>
+        <line x1="100" y1="45" x2="120" y2="45" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr3)"/>
+        <rect x="120" y="25" width="100" height="40" rx="6" fill="#14532d" stroke="#10b981" stroke-width="1.5"/>
+        <text x="170" y="42" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="bold" font-family="sans-serif">Cloud Build</text>
+        <text x="170" y="57" text-anchor="middle" fill="#a7f3d0" font-size="9" font-family="sans-serif">Build / Test / Sign</text>
+        <line x1="220" y1="45" x2="240" y2="45" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr3)"/>
+        <rect x="240" y="25" width="110" height="40" rx="6" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="295" y="42" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="bold" font-family="sans-serif">Artifact Registry</text>
+        <text x="295" y="57" text-anchor="middle" fill="#60a5fa" font-size="9" font-family="sans-serif">Store &amp; scan images</text>
+        <line x1="350" y1="45" x2="370" y2="45" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr3)"/>
+        <rect x="370" y="25" width="100" height="40" rx="6" fill="#1a3340" stroke="#0e7490" stroke-width="1.5"/>
+        <text x="420" y="42" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="bold" font-family="sans-serif">Cloud Deploy</text>
+        <text x="420" y="57" text-anchor="middle" fill="#a5f3fc" font-size="9" font-family="sans-serif">Progressive delivery</text>
+        <line x1="470" y1="45" x2="490" y2="45" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr3)"/>
+        <rect x="490" y="25" width="80" height="40" rx="6" fill="#3b1d6b" stroke="#8b5cf6" stroke-width="1.5"/>
+        <text x="530" y="42" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="bold" font-family="sans-serif">Target</text>
+        <text x="530" y="57" text-anchor="middle" fill="#ddd6fe" font-size="9" font-family="sans-serif">GKE / Run / GCE</text>
+        <defs><marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#4b5563"/></marker></defs>
+      </svg>
+      <p class="diagram-caption">GCP CI/CD pipeline with supply chain security</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cloud Build</h2>
+    <p>Serverless CI service. Executes build steps in Docker containers.</p>
+    <ul>
+      <li><strong>Build triggers</strong> — automatically start on push to GitHub, Bitbucket, or Cloud Source Repositories.</li>
+      <li><strong>Build steps</strong> — defined in <code>cloudbuild.yaml</code>. Each step runs in a container. Run tests, build images, push to Artifact Registry.</li>
+      <li><strong>Buildpacks</strong> — auto-detect language and create container images without a Dockerfile.</li>
+      <li><strong>SLSA provenance</strong> — Cloud Build can generate signed build provenance for supply chain security.</li>
+      <li>Runs in Google's infrastructure — no CI servers to manage.</li>
+    </ul>
+    <div class="note">
+      <strong>Build Service Account</strong>
+      Cloud Build runs as a service account. Grant it only the minimum permissions needed (e.g., push to Artifact Registry, deploy to Cloud Run) — not project Editor.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Artifact Registry</h2>
+    <p>Universal managed package registry. Successor to Container Registry.</p>
+    <ul>
+      <li>Supports: Docker images, npm, Python packages, Maven, apt, yum, and more.</li>
+      <li><strong>Vulnerability scanning</strong> — automatically scans container images on push for known CVEs.</li>
+      <li><strong>Binary Authorization integration</strong> — only signed images can be deployed.</li>
+      <li>Regional — keep artifacts close to your deployment targets.</li>
+      <li>IAM-controlled access — grant <code>roles/artifactregistry.reader</code> to services that pull images.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Cloud Deploy <span class="badge badge-new">Exam Focus</span></h2>
+    <p>Managed continuous delivery service with progressive delivery capabilities.</p>
+    <h3>Key Concepts</h3>
+    <ul>
+      <li><strong>Delivery pipeline</strong> — defines the sequence of targets (dev → staging → prod).</li>
+      <li><strong>Target</strong> — a deployment environment (a GKE cluster, Cloud Run service, etc.).</li>
+      <li><strong>Release</strong> — a snapshot of your build to be deployed.</li>
+      <li><strong>Rollout</strong> — the actual deployment of a release to a target.</li>
+    </ul>
+    <h3>Advanced Delivery Strategies</h3>
+    <ul>
+      <li><strong>Canary deployments</strong> — deploy to a % of traffic, verify, then promote.</li>
+      <li><strong>Blue/Green deployments</strong> — two environments, instant switchover.</li>
+      <li><strong>Automated rollback</strong> — revert on failure automatically.</li>
+      <li><strong>Approval gates</strong> — require human approval before promoting to production.</li>
+    </ul>
+    <div class="tip">
+      <strong>Exam Tip</strong>
+      Cloud Deploy is the answer for: "automated progressive delivery to GKE/Cloud Run with approval gates." It manages the promotion between environments (dev → staging → prod) with full audit trail.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Testing Strategies <span class="badge badge-new">New in v6.1</span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Test Type</th><th>Purpose</th><th>When Run</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Unit tests</strong></td><td>Test individual functions/classes in isolation</td><td>On every commit (Cloud Build step)</td></tr>
+          <tr><td><strong>Integration tests</strong></td><td>Test interactions between components (app + database)</td><td>After build, before staging deploy</td></tr>
+          <tr><td><strong>Load tests</strong></td><td>Validate performance under expected and peak traffic</td><td>Before production release; periodic in staging</td></tr>
+          <tr><td><strong>Smoke tests</strong></td><td>Quick sanity check — basic functionality works after deployment</td><td>Immediately after each deployment</td></tr>
+          <tr><td><strong>Canary testing</strong></td><td>Real production traffic to a small % to catch issues early</td><td>Rollout phase via Cloud Deploy</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Infrastructure as Code — Terraform <span class="badge badge-new">Explicit Requirement</span></h2>
+    <p>Terraform is now an explicit exam topic. The architect should understand how IaC fits in the GCP architecture.</p>
+    <h3>Key Concepts</h3>
+    <ul>
+      <li><strong>Declarative</strong> — describe desired state, Terraform figures out the changes.</li>
+      <li><strong>State file</strong> — tracks current infrastructure state. Store remotely in Cloud Storage (never locally in production).</li>
+      <li><strong>Modules</strong> — reusable Terraform configurations. Google provides official modules for GCP services.</li>
+      <li><strong>Plan before apply</strong> — <code>terraform plan</code> shows what will change before you commit.</li>
+    </ul>
+    <h3>Backend Configuration (GCP)</h3>
+    <pre>terraform {
+  backend "gcs" {
+    bucket = "my-tf-state-bucket"
+    prefix = "terraform/state"
+  }
+}</pre>
+    <h3>Config Connector</h3>
+    <p>Alternatively, manage GCP resources as Kubernetes objects using <strong>Config Connector</strong> — useful when you're already using GKE and want to manage GCP resources from Kubernetes manifests.</p>
+    <div class="tip">
+      <strong>Exam Tip — IaC Best Practices</strong>
+      Always use remote state (Cloud Storage), lock state during apply, use modules for repeatability, never commit credentials to IaC repos, use separate workspaces per environment (dev/staging/prod).
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Application Integration <span class="badge badge-new">New Service</span></h2>
+    <p>Managed service for event-driven integrations and workflow orchestration. Connects GCP services, SaaS apps, and custom systems.</p>
+    <ul>
+      <li>Visual workflow builder — chain tasks without custom code.</li>
+      <li>Connectors to: Salesforce, ServiceNow, SAP, Google Workspace, and more.</li>
+      <li>Handles: API calls, data transforms, conditional logic, event triggers.</li>
+      <li>Complements Workflows (for serverless orchestration) and Pub/Sub (for event streaming).</li>
+    </ul>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="reliability.html">&#8592; Reliability</a>
+    <a class="btn btn-primary" href="cost.html">Cost &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>

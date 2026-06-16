@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>Monitoring &amp; Observability</h1>
+  <p class="page-subtitle">Cloud Operations Suite — metrics, logs, traces, and SLOs</p>
+
+  <div class="card">
+    <h2>Cloud Operations Suite (formerly Stackdriver)</h2>
+    <div class="grid-3">
+      <div class="mini-card">
+        <h4>Cloud Monitoring</h4>
+        <p>Metrics, dashboards, alerting, uptime checks</p>
+      </div>
+      <div class="mini-card">
+        <h4>Cloud Logging</h4>
+        <p>Log ingestion, storage, export, analysis</p>
+      </div>
+      <div class="mini-card">
+        <h4>Cloud Trace</h4>
+        <p>Distributed tracing, latency analysis</p>
+      </div>
+      <div class="mini-card">
+        <h4>Cloud Profiler</h4>
+        <p>CPU &amp; memory profiling for production apps</p>
+      </div>
+      <div class="mini-card">
+        <h4>Error Reporting</h4>
+        <p>Aggregates and alerts on application errors</p>
+      </div>
+      <div class="mini-card">
+        <h4>Cloud Debugger</h4>
+        <p>Inspect state of running apps (deprecated 2023)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cloud Monitoring</h2>
+    <h3>Metrics</h3>
+    <ul>
+      <li><strong>Built-in metrics</strong> — auto-collected for GCE, GKE, Cloud SQL, Cloud Run, etc. No config needed.</li>
+      <li><strong>Custom metrics</strong> — your application publishes custom metrics via the Monitoring API or OpenTelemetry.</li>
+      <li><strong>Ops Agent</strong> — install on GCE VMs to collect OS-level metrics (CPU, disk, network) and logs.</li>
+    </ul>
+    <h3>Alerting</h3>
+    <ul>
+      <li>Alert policies trigger based on metric thresholds or absence of data.</li>
+      <li>Notifications via: Email, SMS, PagerDuty, Slack, Pub/Sub (for custom integrations).</li>
+      <li><strong>Uptime checks</strong> — monitor HTTP/HTTPS/TCP endpoints from multiple global locations.</li>
+    </ul>
+    <h3>Dashboards &amp; Scoping Projects</h3>
+    <ul>
+      <li>A <strong>metrics scope</strong> lets you monitor multiple projects from a single monitoring project.</li>
+      <li>Centralize monitoring for all projects under a single pane of glass.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Cloud Logging</h2>
+    <h3>Log Types</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Log Type</th><th>Contents</th><th>Enabled by Default?</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Admin Activity</strong></td><td>Who did what to which resource (config changes, IAM changes)</td><td>Yes — always, cannot disable</td></tr>
+          <tr><td><strong>Data Access</strong></td><td>Who read/wrote data (BigQuery queries, GCS object reads)</td><td>No — must enable per service; can be high volume</td></tr>
+          <tr><td><strong>System Event</strong></td><td>GCP system actions (live migration, preemption)</td><td>Yes</td></tr>
+          <tr><td><strong>Policy Denied</strong></td><td>Requests denied by VPC Service Controls</td><td>Yes (when VPC SC is configured)</td></tr>
+          <tr><td><strong>Application logs</strong></td><td>Your app's stdout/stderr; structured logs</td><td>Via Ops Agent or logging client libraries</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Log Sinks (Exporting Logs)</h3>
+    <ul>
+      <li>Export logs to: <strong>Cloud Storage</strong> (long-term archival), <strong>BigQuery</strong> (analytics), <strong>Pub/Sub</strong> (streaming to SIEM), <strong>Log Buckets</strong> (custom retention).</li>
+      <li>Default retention: 30 days for most logs. Custom log buckets can extend or reduce this.</li>
+      <li><strong>Aggregated sinks</strong> — export logs from all projects in a folder or org to a single destination.</li>
+    </ul>
+
+    <h3>Log-Based Metrics</h3>
+    <p>Create Cloud Monitoring metrics from log entries matching a filter. Example: count of HTTP 500 errors from application logs → set an alert when count exceeds threshold.</p>
+
+    <div class="tip">
+      <strong>Exam Tip — Security Logging</strong>
+      For regulatory compliance: enable Data Access audit logs for BigQuery and GCS. Export Admin Activity logs to Cloud Storage for long-term retention. Use aggregated sinks at the org level for centralized security monitoring.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>SLIs, SLOs, and SLAs</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Term</th><th>Definition</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>SLI</strong><br><small>Service Level Indicator</small></td><td>A measurable metric of service health</td><td>Percentage of requests completed in &lt;200ms</td></tr>
+          <tr><td><strong>SLO</strong><br><small>Service Level Objective</small></td><td>The target value for an SLI</td><td>99.5% of requests complete in &lt;200ms</td></tr>
+          <tr><td><strong>SLA</strong><br><small>Service Level Agreement</small></td><td>A contractual commitment; breach has consequences</td><td>If availability drops below 99%, customers get credits</td></tr>
+          <tr><td><strong>Error Budget</strong></td><td>How much the SLO can be missed in a period</td><td>0.5% of requests can be slow/fail per month</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Error Budget in Practice</h3>
+    <ul>
+      <li>If error budget is healthy → feature velocity can be high, risky deployments OK.</li>
+      <li>If error budget is nearly exhausted → freeze risky changes, prioritize stability.</li>
+      <li>Error budget gives a shared language between engineering and product teams.</li>
+    </ul>
+    <div class="tip">
+      <strong>Exam Tip</strong>
+      SLO = internal target (often stricter). SLA = external promise (looser, has $$ consequences). Always set your SLO tighter than your SLA so you know about issues before you breach the SLA.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Well-Architected Framework (WAF) <span class="badge badge-new">Now Required in v6.1</span></h2>
+    <p>Google's WAF provides architectural best practices across six pillars. The exam now tests knowledge of all pillars.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pillar</th><th>Key Practices</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Operational Excellence</strong></td><td>Automate operations, use IaC (Terraform), monitor with SLOs, run game days, document runbooks</td></tr>
+          <tr><td><strong>Security</strong></td><td>Least privilege, defence-in-depth, encryption, audit logging, zero-trust</td></tr>
+          <tr><td><strong>Reliability</strong></td><td>Multi-zone/region HA, auto-healing, DR testing, chaos engineering, error budgets</td></tr>
+          <tr><td><strong>Performance Efficiency</strong></td><td>Right-size resources, autoscaling, caching, choose appropriate service tiers</td></tr>
+          <tr><td><strong>Cost Optimization</strong></td><td>CUDs, Spot VMs, storage lifecycle, rightsizing, budget alerts, chargeback with labels</td></tr>
+          <tr><td><strong>Sustainability</strong></td><td>Carbon-intelligent computing, choose low-carbon regions, reduce waste through efficiency</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <strong>Gemini Cloud Assist for Operations</strong>
+      The new exam includes Gemini Cloud Assist — an AI assistant built into the GCP Console. It can suggest fixes, explain errors, and generate Terraform configs. Architects are expected to know it exists as an operational tool.
+    </div>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="ai-ml.html">&#8592; AI &amp; ML</a>
+    <a class="btn btn-primary" href="reliability.html">Reliability &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>

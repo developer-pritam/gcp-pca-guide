@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cost Optimization | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>Cost Optimization</h1>
+  <p class="page-subtitle">FinOps principles — spend less without sacrificing reliability</p>
+
+  <div class="card">
+    <h2>Compute Cost Optimization</h2>
+    <h3>Committed Use Discounts (CUDs)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Discount</th><th>Commitment</th><th>Best For</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Resource-based CUDs</strong></td><td>Up to 57%</td><td>Specific VM machine type + region for 1 or 3 years</td><td>Predictable, specific VM types (e.g., n2-standard-8 in us-central1)</td></tr>
+          <tr><td><strong>Spend-based CUDs</strong></td><td>Up to 25%</td><td>Commit to a dollar amount of spend per month</td><td>Varied workloads; more flexible than resource-based</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Sustained Use Discounts (SUDs)</h3>
+    <ul>
+      <li>Automatic — no commitment required.</li>
+      <li>Applied when VMs run for more than 25% of a month.</li>
+      <li>Up to 30% off for running a full month.</li>
+      <li>Applies to: Compute Engine, Dataflow, GKE (Standard mode).</li>
+    </ul>
+
+    <h3>Spot VMs</h3>
+    <ul>
+      <li>60–91% cheaper than regular VMs.</li>
+      <li>Can be reclaimed by GCP at any time with 30-second notice.</li>
+      <li>No commitment, no minimum usage.</li>
+      <li>Best for: batch jobs, ML training, rendering, fault-tolerant distributed workloads.</li>
+      <li>Not suitable for: stateful workloads, user-facing services needing consistent availability.</li>
+    </ul>
+    <div class="tip">
+      <strong>Exam Tip — CUD vs Spot</strong>
+      CUDs for stable, predictable long-running workloads (production databases, web servers). Spot VMs for batch, interruptible workloads. Combine them: production on CUDs + batch processing on Spot VMs.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Storage Cost Optimization</h2>
+    <ul>
+      <li><strong>Object lifecycle policies</strong> — automatically transition GCS objects to cheaper storage classes or delete old objects based on age, version count, or last access time.</li>
+      <li><strong>Storage class selection</strong> — don't use Standard for data accessed once a month. Use Nearline (30+ days) or Coldline (90+ days).</li>
+      <li><strong>Persistent Disk snapshots</strong> — use scheduled snapshots, delete old ones. Snapshots are incremental and cheaper than full backups.</li>
+    </ul>
+    <h3>Example Lifecycle Rule</h3>
+    <pre>{
+  "lifecycle": {
+    "rule": [
+      {
+        "action": { "type": "SetStorageClass",
+                    "storageClass": "COLDLINE" },
+        "condition": { "age": 90 }
+      },
+      {
+        "action": { "type": "Delete" },
+        "condition": { "age": 365 }
+      }
+    ]
+  }
+}</pre>
+  </div>
+
+  <div class="card">
+    <h2>BigQuery Cost Optimization</h2>
+    <ul>
+      <li><strong>On-demand pricing</strong> — charged per TB scanned. Reduce scans with partitioning and clustering.</li>
+      <li><strong>Partitioned tables</strong> — use partition filters in queries to scan only relevant date ranges.</li>
+      <li><strong>Clustered tables</strong> — further reduces scans when filtering on clustered columns.</li>
+      <li><strong>Capacity pricing (slots)</strong> — buy flat-rate compute capacity. Better for heavy usage (predictable cost ceiling).</li>
+      <li>Avoid <code>SELECT *</code> — BigQuery charges by bytes scanned, not rows or columns returned.</li>
+      <li><strong>Query preview</strong> — use BigQuery's dry run to estimate cost before executing.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Rightsizing &amp; Idle Resources</h2>
+    <ul>
+      <li><strong>Recommender API</strong> — GCP automatically suggests VM rightsizing based on CPU/memory utilization history. Available in Cloud Console under "Recommendations."</li>
+      <li>Shut down or downsize VMs/databases running at low utilization.</li>
+      <li>Delete orphaned resources: unattached disks, unused static IPs, idle load balancers.</li>
+      <li><strong>Preemptible/Spot VMs for dev/test</strong> — save 60–91% on non-production workloads that don't need 24/7 availability.</li>
+    </ul>
+    <div class="note">
+      <strong>Scheduled Scaling</strong>
+      For predictable traffic (peak hours on weekdays), use scheduled autoscaling. Scale up before traffic arrives, scale down at night. No wasted capacity.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Networking Cost Optimization</h2>
+    <ul>
+      <li><strong>Egress costs</strong> — data leaving GCP costs money. Keep data and compute in the same region to avoid inter-region egress fees.</li>
+      <li><strong>Premium vs Standard network tier</strong> — Standard tier uses public internet for some routing (cheaper). Premium tier uses Google's global network (lower latency, higher cost).</li>
+      <li><strong>Cloud CDN</strong> — cache content at the edge to reduce backend load and egress costs for popular content.</li>
+      <li><strong>Private Google Access</strong> — access GCP APIs from VMs without external IPs, avoiding external egress charges.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Cost Visibility &amp; Governance</h2>
+    <h3>Budget Alerts</h3>
+    <ul>
+      <li>Set budgets at org, billing account, project, or service level.</li>
+      <li>Alert at configurable % thresholds (e.g., 50%, 90%, 100% of budget).</li>
+      <li>Notifications via email or Pub/Sub (for automated responses — e.g., disable billing when budget exceeded).</li>
+    </ul>
+
+    <h3>Labels for Cost Allocation</h3>
+    <ul>
+      <li>Tag resources with labels like <code>team=backend</code>, <code>env=prod</code>, <code>cost-center=123</code>.</li>
+      <li>Use BigQuery billing export + label filtering for chargeback/showback to teams.</li>
+      <li><strong>Chargeback</strong> — bill teams for their actual GCP spend.</li>
+      <li><strong>Showback</strong> — report team spend without direct billing (awareness without chargeback).</li>
+    </ul>
+
+    <h3>Cloud Billing Export</h3>
+    <ul>
+      <li>Export billing data to BigQuery daily for detailed analysis.</li>
+      <li>Build Looker Studio dashboards for cost visualization.</li>
+      <li>Identify cost trends, anomalies, and top spenders.</li>
+    </ul>
+    <div class="tip">
+      <strong>Exam Tip — Cost Questions</strong>
+      The exam often asks: "How do you allocate costs to teams?" → Labels + BigQuery billing export. "How do you prevent overspend?" → Budget alerts + Pub/Sub notification to a Cloud Function that can disable billing on a project.
+    </div>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="cicd.html">&#8592; CI/CD</a>
+    <a class="btn btn-primary" href="migration.html">Migration &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>

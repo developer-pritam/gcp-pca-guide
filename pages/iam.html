@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IAM | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>IAM — Identity &amp; Access Management</h1>
+  <p class="page-subtitle">Who can do what on which resource</p>
+
+  <div class="card">
+    <h2>The IAM Model</h2>
+    <p>IAM answers: <strong>who</strong> (principal) can do <strong>what</strong> (role/permissions) on <strong>which resource</strong>. A policy is a binding of principals to roles on a resource.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 540 100" xmlns="http://www.w3.org/2000/svg" style="max-width:520px;">
+        <rect x="10" y="25" width="130" height="50" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="75" y="47" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="bold" font-family="sans-serif">PRINCIPAL</text>
+        <text x="75" y="63" text-anchor="middle" fill="#60a5fa" font-size="9.5" font-family="sans-serif">user / SA / group</text>
+        <line x1="140" y1="50" x2="200" y2="50" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+        <rect x="200" y="25" width="130" height="50" rx="8" fill="#1a3340" stroke="#0e7490" stroke-width="1.5"/>
+        <text x="265" y="47" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="bold" font-family="sans-serif">ROLE</text>
+        <text x="265" y="63" text-anchor="middle" fill="#a5f3fc" font-size="9.5" font-family="sans-serif">set of permissions</text>
+        <line x1="330" y1="50" x2="390" y2="50" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+        <rect x="390" y="25" width="140" height="50" rx="8" fill="#14532d" stroke="#10b981" stroke-width="1.5"/>
+        <text x="460" y="47" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="bold" font-family="sans-serif">RESOURCE</text>
+        <text x="460" y="63" text-anchor="middle" fill="#a7f3d0" font-size="9.5" font-family="sans-serif">project / bucket / VM</text>
+        <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#4b5563"/></marker></defs>
+        <text x="165" y="44" text-anchor="middle" fill="#6b7280" font-size="9" font-family="sans-serif">bound</text>
+        <text x="355" y="44" text-anchor="middle" fill="#6b7280" font-size="9" font-family="sans-serif">on</text>
+      </svg>
+      <p class="diagram-caption">An IAM policy binds a principal to a role on a resource</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Principals (Who)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Principal Type</th><th>Identifier</th><th>Use Case</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Google Account</strong></td><td><code>user:alice@example.com</code></td><td>Individual human users</td></tr>
+          <tr><td><strong>Service Account</strong></td><td><code>serviceAccount:sa@proj.iam.gserviceaccount.com</code></td><td>Applications, VMs, workloads</td></tr>
+          <tr><td><strong>Google Group</strong></td><td><code>group:devs@example.com</code></td><td>Teams — manage access at group level, not per user</td></tr>
+          <tr><td><strong>Cloud Identity / Workspace Domain</strong></td><td><code>domain:example.com</code></td><td>Grant access to all users in your org domain</td></tr>
+          <tr><td><strong>allUsers</strong></td><td><code>allUsers</code></td><td>Anyone — including unauthenticated (use with caution!)</td></tr>
+          <tr><td><strong>allAuthenticatedUsers</strong></td><td><code>allAuthenticatedUsers</code></td><td>Any Google-authenticated user (not limited to your org)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <strong>Exam Tip — Best Practice</strong>
+      Manage access through <strong>groups</strong>, not individuals. When an employee joins or leaves, update the group — not dozens of IAM bindings. This is the recommended approach for enterprises.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Roles (What)</h2>
+    <h3>Basic Roles (avoid in production)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Role</th><th>Permissions</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Viewer</strong></td><td>Read-only across all resources in project</td><td>Very broad — avoid</td></tr>
+          <tr><td><strong>Editor</strong></td><td>Viewer + modify resources</td><td>Very broad — avoid</td></tr>
+          <tr><td><strong>Owner</strong></td><td>Editor + IAM + billing management</td><td>Extremely powerful — only for org admins</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Predefined Roles (recommended)</h3>
+    <p>Curated by Google for specific services. Examples:</p>
+    <ul>
+      <li><code>roles/storage.objectViewer</code> — read Cloud Storage objects</li>
+      <li><code>roles/bigquery.dataEditor</code> — read/write BigQuery datasets</li>
+      <li><code>roles/compute.instanceAdmin</code> — manage Compute Engine VMs</li>
+      <li><code>roles/container.developer</code> — deploy to GKE</li>
+      <li><code>roles/iam.serviceAccountTokenCreator</code> — impersonate a service account</li>
+    </ul>
+    <h3>Custom Roles (when predefined doesn't fit)</h3>
+    <ul>
+      <li>Compose exactly the permissions needed — true least privilege.</li>
+      <li>Can be created at org or project level.</li>
+      <li>Maintenance overhead: you must update when APIs change.</li>
+    </ul>
+    <div class="tip">
+      <strong>Exam Tip — Least Privilege</strong>
+      Always choose the <em>most specific predefined role</em> before resorting to a custom role. The exam frequently asks: "What is the minimum role needed to..." — know specific predefined roles.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Service Accounts</h2>
+    <p>Service accounts are identities for applications and workloads — not humans.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Managed by</th><th>Key Facts</th></tr></thead>
+        <tbody>
+          <tr><td><strong>User-managed SA</strong></td><td>You create and manage</td><td>Created explicitly; you control what roles it has. Can download JSON keys (avoid this).</td></tr>
+          <tr><td><strong>Default SA</strong></td><td>Auto-created by GCP</td><td>Created when you enable certain APIs (e.g., App Engine, Compute). Has broad permissions by default — restrict them.</td></tr>
+          <tr><td><strong>Google-managed SA</strong></td><td>GCP manages internally</td><td>Used by GCP services to call other GCP APIs on your behalf. Names end in <code>@cloudservices.gserviceaccount.com</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Service Account Key Security</h3>
+    <ul>
+      <li><strong>Avoid downloading JSON keys</strong> — they are long-lived credentials that can leak.</li>
+      <li>Prefer <strong>Workload Identity Federation</strong> (external workloads) or <strong>attached service accounts</strong> (GCP resources).</li>
+      <li>If keys are needed: rotate regularly, store in Secret Manager, audit with Cloud Audit Logs.</li>
+      <li>Use org policy <code>iam.disableServiceAccountKeyCreation</code> to block key creation org-wide.</li>
+    </ul>
+
+    <h3>Service Account Impersonation</h3>
+    <p>A principal can <em>act as</em> a service account if they have <code>roles/iam.serviceAccountTokenCreator</code>. This is safer than downloading keys — the token is short-lived.</p>
+  </div>
+
+  <div class="card">
+    <h2>Workload Identity Federation <span class="badge badge-new">Key Topic</span></h2>
+    <p>Allows workloads running <em>outside GCP</em> (GitHub Actions, AWS, Azure, on-prem) to access GCP resources <strong>without service account keys</strong>.</p>
+    <ul>
+      <li>External workload presents a token (OIDC or SAML) from their identity provider.</li>
+      <li>GCP exchanges that token for a short-lived GCP access token via <strong>Workload Identity Pool</strong>.</li>
+      <li>No long-lived keys to manage or rotate.</li>
+    </ul>
+    <div class="note">
+      <strong>Example</strong>
+      A GitHub Actions workflow needs to push a Docker image to Artifact Registry. Instead of storing a service account JSON key in GitHub Secrets, configure Workload Identity Federation — GitHub's OIDC token is exchanged for a GCP token automatically.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>IAM Conditions <span class="badge badge-key">Exam Focus</span></h2>
+    <p>Add attribute-based conditions to role bindings. Access is granted only when conditions evaluate to true.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Condition Attribute</th><th>Example Use</th></tr></thead>
+        <tbody>
+          <tr><td>Resource type</td><td>Grant Storage Admin only for Cloud Storage resources</td></tr>
+          <tr><td>Resource name</td><td>Grant access to a specific bucket by name</td></tr>
+          <tr><td>Time/date</td><td>Grant temporary access that expires after a specific date</td></tr>
+          <tr><td>IP/network</td><td>Require requests to come from corporate IP range</td></tr>
+          <tr><td>Resource tags</td><td>Grant access only to resources tagged <code>env=prod</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Deny Policies</h2>
+    <p>IAM deny policies let you explicitly <strong>block</strong> certain principals from using specific permissions, regardless of what allow policies exist. Deny always overrides allow.</p>
+    <ul>
+      <li>Useful for enforcing guardrails: "No one in this org can delete billing accounts, even Owners."</li>
+      <li>Applied at org or project level.</li>
+      <li>Set at a higher level than allow policies for maximum enforcement.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Policy Inheritance &amp; Effective Policy</h2>
+    <ul>
+      <li>IAM policies are <strong>additive</strong> — a principal's effective permissions are the <em>union</em> of all policies that apply from org, folder, project, and resource level.</li>
+      <li>You <strong>cannot remove</strong> permissions granted at a higher level by setting a more restrictive policy at a lower level (unlike Org Policies).</li>
+      <li>Deny policies (if set) override allow policies.</li>
+    </ul>
+    <div class="tip">
+      <strong>Exam Tip</strong>
+      If a user has <code>Storage Admin</code> at the org level and <code>Storage Viewer</code> at the project level, they still have <code>Storage Admin</code> on that project — permissions are additive, not replaced.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cloud Audit Logs for IAM</h2>
+    <ul>
+      <li><strong>Admin Activity logs</strong> — auto-enabled, free. Records changes to IAM policies, resource creation/deletion. Cannot be disabled.</li>
+      <li><strong>Data Access logs</strong> — must be explicitly enabled per service. Records who read/wrote data. Can be high volume.</li>
+      <li><strong>Policy Denied logs</strong> — records when access is denied by a VPC Service Control perimeter.</li>
+    </ul>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="organization.html">&#8592; Resource Hierarchy</a>
+    <a class="btn btn-primary" href="compute.html">Compute &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>

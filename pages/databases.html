@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Databases | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>Databases</h1>
+  <p class="page-subtitle">Choosing the right database is a heavily tested exam topic</p>
+
+  <div class="card">
+    <h2>Database Selection Guide <span class="badge badge-hot">High Weight</span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Need</th><th>Service</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>MySQL / PostgreSQL / SQL Server</td><td><strong>Cloud SQL</strong></td><td>Managed relational DB, regional, up to ~30 TB</td></tr>
+          <tr><td>High-performance PostgreSQL (OLTP + analytics)</td><td><strong>AlloyDB</strong></td><td>4x faster than standard PG; built-in analytics engine</td></tr>
+          <tr><td>Global relational DB with strong consistency</td><td><strong>Spanner</strong></td><td>Horizontally scalable SQL, 99.999% SLA, multi-region</td></tr>
+          <tr><td>Document / NoSQL for mobile or web</td><td><strong>Firestore</strong></td><td>Serverless, real-time, offline sync, hierarchical data</td></tr>
+          <tr><td>Wide-column, IoT, time series, analytics</td><td><strong>Bigtable</strong></td><td>Petabyte-scale NoSQL, HBase API, millisecond latency</td></tr>
+          <tr><td>In-memory cache / session store</td><td><strong>Memorystore</strong></td><td>Managed Redis or Memcached</td></tr>
+          <tr><td>Analytics / data warehouse</td><td><strong>BigQuery</strong></td><td>Serverless OLAP — see Analytics section</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cloud SQL</h2>
+    <p>Managed relational database service supporting MySQL, PostgreSQL, and SQL Server.</p>
+    <div class="grid-2">
+      <div>
+        <h3>Key Features</h3>
+        <ul>
+          <li>Automated backups, patching, failover</li>
+          <li>High Availability (HA) with a standby in another zone</li>
+          <li>Read replicas (regional and cross-region)</li>
+          <li>Private IP via Private Service Access</li>
+          <li>Max ~30 TB storage per instance</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Connectivity</h3>
+        <ul>
+          <li><strong>Cloud SQL Auth Proxy</strong> — securely connects apps to Cloud SQL via IAM auth, no manual IP allowlisting needed</li>
+          <li><strong>Private IP</strong> — keep traffic inside VPC (recommended)</li>
+          <li><strong>Public IP + authorized networks</strong> — restrict to specific IPs</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip">
+      <strong>Exam Tip — HA vs Read Replica</strong>
+      HA standby provides <em>failover</em> (availability) — not for serving reads. Read replicas serve read traffic but do not provide automatic failover. You need both for full HA + read scaling.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>AlloyDB <span class="badge badge-new">Major New Emphasis</span></h2>
+    <p>PostgreSQL-compatible managed database designed for demanding workloads. Built on a disaggregated architecture separating compute from storage.</p>
+    <div class="grid-2">
+      <div>
+        <h3>Advantages over Cloud SQL</h3>
+        <ul>
+          <li>Up to <strong>4x faster</strong> for transactional workloads</li>
+          <li>Up to <strong>100x faster</strong> for analytical queries (built-in columnar engine)</li>
+          <li>Scales independently compute from storage</li>
+          <li>99.99% SLA (four nines, single-region)</li>
+        </ul>
+      </div>
+      <div>
+        <h3>When to Choose AlloyDB</h3>
+        <ul>
+          <li>Existing PostgreSQL workload needing more performance</li>
+          <li>Mixed OLTP + analytical queries on same database</li>
+          <li>Migration from Oracle to PostgreSQL (AlloyDB Omni for on-prem)</li>
+          <li>Applications needing vector similarity search (AI use cases)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <strong>AlloyDB vs Cloud SQL vs Spanner</strong>
+      Cloud SQL = standard managed PostgreSQL. AlloyDB = high-performance PostgreSQL. Spanner = global horizontal SQL that transcends regional limits. Choose AlloyDB when you need more than Cloud SQL can offer but the workload is within a region.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cloud Spanner</h2>
+    <p>Google's globally distributed, strongly consistent relational database. Combines SQL with horizontal scalability.</p>
+    <ul>
+      <li><strong>Horizontal scaling</strong> — add nodes to increase throughput, no re-sharding needed</li>
+      <li><strong>Multi-region replication</strong> — write from any region, strongly consistent globally</li>
+      <li><strong>99.999% SLA</strong> (five nines — no planned downtime)</li>
+      <li>External consistency (stronger than serializable)</li>
+      <li>Interleaved tables for efficient parent-child queries</li>
+    </ul>
+    <h3>When to Choose Spanner</h3>
+    <ul>
+      <li>Need global scale beyond a single Cloud SQL instance</li>
+      <li>Need global strong consistency (financial transactions, inventory)</li>
+      <li>Need to serve users from multiple regions with low latency writes</li>
+      <li>Workloads exceeding Cloud SQL's limits (~30 TB, ~60K QPS)</li>
+    </ul>
+    <div class="tip">
+      <strong>Exam Tip — Cost Signal</strong>
+      Spanner is expensive. The exam may describe a scenario where Cloud SQL is sufficient — don't default to Spanner unless global consistency or horizontal scale is explicitly required.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Firestore</h2>
+    <p>Serverless, fully managed NoSQL document database. Two modes:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Native Mode</th><th>Datastore Mode</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Ideal for</strong></td><td>Mobile/web apps with real-time needs</td><td>Server-side, existing Datastore migrations</td></tr>
+          <tr><td><strong>Real-time listeners</strong></td><td>Yes</td><td>No</td></tr>
+          <tr><td><strong>Offline support</strong></td><td>Yes (mobile SDKs)</td><td>No</td></tr>
+          <tr><td><strong>Queries</strong></td><td>Complex queries on collections</td><td>Simpler query model</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Key Concepts</h3>
+    <ul>
+      <li><strong>Documents</strong> — JSON-like data in key-value pairs</li>
+      <li><strong>Collections</strong> — groups of documents</li>
+      <li><strong>Subcollections</strong> — nested collections within documents for hierarchical data</li>
+      <li>Automatic multi-region replication (in <code>nam5</code>, <code>eur3</code> etc.)</li>
+      <li>Transactions and batch writes for atomicity</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Bigtable <span class="badge badge-new">Schema Design — New Emphasis</span></h2>
+    <p>Petabyte-scale, managed wide-column NoSQL database. HBase-compatible API.</p>
+    <h3>Best For</h3>
+    <ul>
+      <li>IoT telemetry (billions of rows, millions of writes/sec)</li>
+      <li>Time-series data (sensor readings, metrics)</li>
+      <li>Financial market data</li>
+      <li>Personalization / recommendation systems</li>
+    </ul>
+    <h3>Row Key Design (Critical for Performance)</h3>
+    <ul>
+      <li>Bigtable sorts rows lexicographically by row key.</li>
+      <li><strong>Avoid sequential row keys</strong> (e.g., timestamps as prefix) — causes hotspotting on a single tablet server.</li>
+      <li><strong>Good patterns:</strong> reverse timestamp suffix, hash prefix, field-composite keys.</li>
+      <li>Example: <code>user#event#timestamp</code> instead of <code>timestamp#user#event</code>.</li>
+    </ul>
+    <div class="tip">
+      <strong>Exam Tip — Hotspotting</strong>
+      If a Bigtable scenario describes slow writes or uneven performance → the likely cause is a poorly designed row key. The fix is to redesign the row key to distribute writes across multiple tablets.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Memorystore</h2>
+    <p>Fully managed in-memory data store. Two engines:</p>
+    <div class="grid-2">
+      <div>
+        <h3>Memorystore for Redis</h3>
+        <ul>
+          <li>Rich data structures (lists, sets, sorted sets)</li>
+          <li>Pub/Sub, Lua scripting</li>
+          <li>Persistence options</li>
+          <li>HA with automatic failover</li>
+          <li>Best for: sessions, leaderboards, queues, rate limiting</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Memorystore for Memcached</h3>
+        <ul>
+          <li>Simple key-value caching</li>
+          <li>Multi-threaded, horizontal scaling</li>
+          <li>No persistence</li>
+          <li>Best for: high-throughput read caching (web pages, DB query results)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip">
+      <strong>Exam Tip</strong>
+      Need to cache database query results? → Memorystore for Redis (most common answer). Need to reduce load on Cloud SQL from repeated identical queries? → Add a Redis cache layer in front.
+    </div>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="storage.html">&#8592; Storage</a>
+    <a class="btn btn-primary" href="networking.html">Networking &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>

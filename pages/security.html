@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>Security &amp; Compliance</h1>
+  <p class="page-subtitle">18% of exam weight — defence in depth, encryption, and zero-trust</p>
+
+  <div class="card">
+    <h2>Defence in Depth</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" style="max-width:480px;">
+        <!-- Concentric rings -->
+        <ellipse cx="250" cy="100" rx="240" ry="90" fill="none" stroke="#1e3a5f" stroke-width="28"/>
+        <text x="250" y="16" text-anchor="middle" fill="#60a5fa" font-size="10" font-family="sans-serif" font-weight="bold">Network (Firewall, Cloud Armor, VPC SC)</text>
+        <ellipse cx="250" cy="100" rx="195" ry="72" fill="none" stroke="#14532d" stroke-width="28"/>
+        <text x="250" y="38" text-anchor="middle" fill="#6ee7b7" font-size="10" font-family="sans-serif" font-weight="bold">Identity (IAM, MFA, WIF)</text>
+        <ellipse cx="250" cy="100" rx="148" ry="53" fill="none" stroke="#1a3340" stroke-width="28"/>
+        <text x="250" y="58" text-anchor="middle" fill="#67e8f9" font-size="10" font-family="sans-serif" font-weight="bold">Application (IAP, WAF)</text>
+        <ellipse cx="250" cy="100" rx="100" ry="35" fill="none" stroke="#3b1d6b" stroke-width="26"/>
+        <text x="250" y="79" text-anchor="middle" fill="#c4b5fd" font-size="10" font-family="sans-serif" font-weight="bold">Data (KMS, CMEK, DLP)</text>
+        <ellipse cx="250" cy="100" rx="52" ry="18" fill="#1c1c2e" stroke="#8b5cf6" stroke-width="2"/>
+        <text x="250" y="104" text-anchor="middle" fill="#ddd6fe" font-size="9" font-family="sans-serif" font-weight="bold">Data Core</text>
+      </svg>
+      <p class="diagram-caption">Defence in depth — multiple security layers protect your data</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Encryption</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Who Manages Keys</th><th>Use Case</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Google-managed keys (default)</strong></td><td>Google</td><td>Zero effort; meets most compliance needs</td></tr>
+          <tr><td><strong>CMEK — Customer Managed Encryption Keys</strong></td><td>You (via Cloud KMS)</td><td>Need to control key rotation and destruction; regulatory requirements</td></tr>
+          <tr><td><strong>CSEK — Customer Supplied Encryption Keys</strong></td><td>You (supply to Google)</td><td>Google never stores the key — you supply it per request. Extreme control.</td></tr>
+          <tr><td><strong>EKM — External Key Manager</strong></td><td>Your external KMS</td><td>Keys live outside GCP entirely (e.g., Thales, Fortanix)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <strong>Exam Tip</strong>
+      "Need to ensure Google cannot access decryption keys" → CSEK or EKM. "Need to control key rotation but stay within GCP" → CMEK with Cloud KMS. Default encryption is good for most use cases.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cloud KMS — Key Management Service</h2>
+    <ul>
+      <li>Manages cryptographic keys for encryption/decryption, signing.</li>
+      <li>Organises keys in: <strong>Key Ring</strong> → <strong>Key</strong> → <strong>Key Version</strong>.</li>
+      <li>Supports symmetric (AES) and asymmetric (RSA, EC) keys.</li>
+      <li>Automatic and manual key rotation.</li>
+    </ul>
+    <h3>Cloud HSM <span class="badge badge-new">New Emphasis</span></h3>
+    <ul>
+      <li>Hardware Security Module — keys stored in FIPS 140-2 Level 3 validated hardware.</li>
+      <li>Use when compliance requires hardware-backed key storage (PCI DSS, HIPAA).</li>
+      <li>Keys never leave the HSM — cryptographic operations happen inside the hardware.</li>
+      <li>Same Cloud KMS API, just specify <code>protection_level: HSM</code>.</li>
+    </ul>
+    <h3>Secret Manager</h3>
+    <ul>
+      <li>Stores API keys, passwords, certificates — not encryption keys.</li>
+      <li>Versioned secrets with IAM access control.</li>
+      <li>Automatic secret rotation with Pub/Sub notifications.</li>
+      <li>Better than hardcoding secrets in code or environment variables.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>VPC Service Controls</h2>
+    <p>Create a <strong>service perimeter</strong> around GCP resources. Requests to services inside the perimeter from outside (even authenticated ones) are blocked — preventing data exfiltration.</p>
+    <div class="grid-2">
+      <div>
+        <h3>What it Protects Against</h3>
+        <ul>
+          <li>Data exfiltration by a compromised identity</li>
+          <li>Access from unauthorized networks</li>
+          <li>"Confused deputy" attacks via shared services</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Key Concepts</h3>
+        <ul>
+          <li><strong>Service Perimeter</strong> — the boundary around protected services/projects</li>
+          <li><strong>Access Levels</strong> — conditions for crossing the perimeter (IP, device, identity)</li>
+          <li><strong>Access Policies</strong> — org-level container for perimeters and levels</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip">
+      <strong>Exam Tip</strong>
+      VPC Service Controls protects <em>API access</em> (BigQuery, GCS, Pub/Sub). It is NOT a firewall for VM-to-VM traffic. Use it alongside VPC firewall rules, not instead.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cloud Armor</h2>
+    <ul>
+      <li>DDoS protection and Web Application Firewall (WAF) for Load Balancers.</li>
+      <li>Works with the Global External HTTP(S) Load Balancer.</li>
+      <li><strong>Predefined WAF rules</strong> — protect against OWASP Top 10 (SQLi, XSS, etc.).</li>
+      <li><strong>Custom rules</strong> — block by IP, geography, headers, rate limiting.</li>
+      <li><strong>Adaptive Protection</strong> — ML-based DDoS detection and mitigation.</li>
+      <li><strong>Bot Management</strong> — reCAPTCHA integration.</li>
+    </ul>
+    <div class="note">
+      <strong>Pattern</strong>
+      Need to protect a public web application from DDoS and SQLi → attach a Cloud Armor security policy to the Global HTTP(S) LB. For rate limiting per IP → use rate limiting rules in Cloud Armor.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Identity-Aware Proxy (IAP) <span class="badge badge-key">Zero-trust</span></h2>
+    <p>IAP provides application-layer access control — grants access to applications based on identity and context, not network location. Core of BeyondCorp zero-trust implementation on GCP.</p>
+    <ul>
+      <li>Works for: Cloud Run, App Engine, GKE, Compute Engine, internal HTTP(S) LB.</li>
+      <li>Users authenticate with their Google identity; IAP checks IAM policies.</li>
+      <li>No VPN needed — employees access apps from anywhere securely.</li>
+      <li>Combine with <strong>context-aware access</strong> — require device compliance, location, etc.</li>
+    </ul>
+    <div class="tip">
+      <strong>Exam Tip — IAP vs VPN</strong>
+      Traditional approach: put app behind VPN, users must be on VPN to access. Zero-trust approach: use IAP — users authenticate with identity + device context, no VPN needed. Exam now favours IAP (zero-trust).
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Zero-Trust Architecture <span class="badge badge-new">New Emphasis</span></h2>
+    <p><strong>Never trust, always verify.</strong> No implicit trust based on network location (even within VPC).</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Traditional (VPN)</th><th>Zero-Trust (BeyondCorp)</th></tr></thead>
+        <tbody>
+          <tr><td>Trust based on network perimeter</td><td>Trust based on identity + device + context</td></tr>
+          <tr><td>Users on VPN can access all internal apps</td><td>Each app requires explicit IAM grant</td></tr>
+          <tr><td>Perimeter breach = full compromise</td><td>Breach of one identity ≠ access to all apps</td></tr>
+          <tr><td>GCP tool: VPN + firewall rules</td><td>GCP tool: IAP + Access Context Manager</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Software Supply Chain Security <span class="badge badge-new">New in v6.1</span></h2>
+    <p>Ensuring that only trusted, verified code is deployed — from source to production.</p>
+    <ul>
+      <li><strong>Binary Authorization</strong> — requires container images to be signed (attested) before deploying to GKE or Cloud Run. Blocks unsigned/untrusted images.</li>
+      <li><strong>Artifact Registry Vulnerability Scanning</strong> — automatically scans container images for CVEs on push.</li>
+      <li><strong>SLSA Framework</strong> (Supply-chain Levels for Software Artifacts) — levels 0-4 of build provenance verification. Cloud Build can generate SLSA provenance.</li>
+      <li><strong>Cloud Build</strong> — use trusted build infrastructure with audit trails.</li>
+    </ul>
+    <div class="tip">
+      <strong>Exam Tip</strong>
+      "How do you ensure only approved container images run in GKE?" → Enable Binary Authorization with a policy requiring attestation from a trusted attestor (e.g., Cloud Build).
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Sensitive Data Protection (formerly Cloud DLP)</h2>
+    <ul>
+      <li>Discovers, classifies, and de-identifies sensitive data (PII, PCI, PHI).</li>
+      <li>Inspect: scan GCS, BigQuery, Datastore for sensitive data.</li>
+      <li>De-identify: mask, tokenize, redact sensitive values.</li>
+      <li>Now includes scanning AI model inputs/outputs for sensitive data.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Securing AI <span class="badge badge-new">New in v6.1</span></h2>
+    <ul>
+      <li><strong>Model Armor</strong> — guardrails for LLM prompts and responses. Blocks prompt injections, jailbreaks, toxic content. Applied at the API gateway layer.</li>
+      <li><strong>Sensitive Data Protection for AI</strong> — scan LLM inputs/outputs for PII and sensitive data before processing or returning to users.</li>
+      <li><strong>VPC Service Controls</strong> — restrict Vertex AI API access to within your perimeter.</li>
+      <li><strong>Private endpoints for Vertex AI</strong> — keep model inference traffic on private networks.</li>
+    </ul>
+    <div class="note">
+      <strong>Exam Context</strong>
+      An AI application processes user-submitted text that may contain PII — use Sensitive Data Protection to redact before sending to Gemini. To prevent prompt injection attacks on a customer-facing chatbot → use Model Armor.
+    </div>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="networking.html">&#8592; Networking</a>
+    <a class="btn btn-primary" href="analytics.html">Analytics &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>

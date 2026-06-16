@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resource Hierarchy | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>Resource Hierarchy</h1>
+  <p class="page-subtitle">How GCP organizes resources and inherits policies</p>
+
+  <div class="card">
+    <h2>Hierarchy Overview</h2>
+    <p>GCP uses a four-level hierarchy. Policies set at a higher level <strong>inherit downward</strong> to all resources below — you cannot override an org policy at a lower level.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 580 240" xmlns="http://www.w3.org/2000/svg" style="max-width:560px;">
+        <rect x="190" y="10" width="200" height="44" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="290" y="28" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="bold" font-family="sans-serif">ORGANIZATION</text>
+        <text x="290" y="44" text-anchor="middle" fill="#60a5fa" font-size="10" font-family="sans-serif">example.com (root node)</text>
+        <line x1="290" y1="54" x2="145" y2="90" stroke="#374151" stroke-width="1.5"/>
+        <line x1="290" y1="54" x2="435" y2="90" stroke="#374151" stroke-width="1.5"/>
+        <rect x="65" y="90" width="160" height="40" rx="6" fill="#1a3340" stroke="#0e7490" stroke-width="1.5"/>
+        <text x="145" y="107" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="bold" font-family="sans-serif">FOLDER</text>
+        <text x="145" y="122" text-anchor="middle" fill="#a5f3fc" font-size="10" font-family="sans-serif">Engineering dept</text>
+        <rect x="355" y="90" width="160" height="40" rx="6" fill="#1a3340" stroke="#0e7490" stroke-width="1.5"/>
+        <text x="435" y="107" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="bold" font-family="sans-serif">FOLDER</text>
+        <text x="435" y="122" text-anchor="middle" fill="#a5f3fc" font-size="10" font-family="sans-serif">Finance dept</text>
+        <line x1="145" y1="130" x2="80" y2="168" stroke="#374151" stroke-width="1.5"/>
+        <line x1="145" y1="130" x2="210" y2="168" stroke="#374151" stroke-width="1.5"/>
+        <line x1="435" y1="130" x2="370" y2="168" stroke="#374151" stroke-width="1.5"/>
+        <line x1="435" y1="130" x2="500" y2="168" stroke="#374151" stroke-width="1.5"/>
+        <rect x="26" y="168" width="108" height="40" rx="6" fill="#14532d" stroke="#10b981" stroke-width="1.5"/>
+        <text x="80" y="184" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="bold" font-family="sans-serif">PROJECT</text>
+        <text x="80" y="199" text-anchor="middle" fill="#a7f3d0" font-size="9" font-family="sans-serif">prod-frontend</text>
+        <rect x="156" y="168" width="108" height="40" rx="6" fill="#14532d" stroke="#10b981" stroke-width="1.5"/>
+        <text x="210" y="184" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="bold" font-family="sans-serif">PROJECT</text>
+        <text x="210" y="199" text-anchor="middle" fill="#a7f3d0" font-size="9" font-family="sans-serif">dev-backend</text>
+        <rect x="316" y="168" width="108" height="40" rx="6" fill="#14532d" stroke="#10b981" stroke-width="1.5"/>
+        <text x="370" y="184" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="bold" font-family="sans-serif">PROJECT</text>
+        <text x="370" y="199" text-anchor="middle" fill="#a7f3d0" font-size="9" font-family="sans-serif">fin-reporting</text>
+        <rect x="446" y="168" width="108" height="40" rx="6" fill="#14532d" stroke="#10b981" stroke-width="1.5"/>
+        <text x="500" y="184" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="bold" font-family="sans-serif">PROJECT</text>
+        <text x="500" y="199" text-anchor="middle" fill="#a7f3d0" font-size="9" font-family="sans-serif">fin-analytics</text>
+        <text x="290" y="230" text-anchor="middle" fill="#6b7280" font-size="9" font-family="sans-serif">Policies &amp; IAM bindings inherit downward</text>
+      </svg>
+      <p class="diagram-caption">GCP Resource Hierarchy — policies flow top-down</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Each Level Explained</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Level</th><th>Purpose</th><th>Key Facts</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Organization</strong></td><td>Root node tied to a Google Workspace or Cloud Identity domain</td><td>Created automatically. All resources ultimately belong here. Org Admin role needed to manage.</td></tr>
+          <tr><td><strong>Folder</strong></td><td>Group projects by department, team, or environment</td><td>Optional but strongly recommended. Supports nesting (folder within folder). Great for team-level policies.</td></tr>
+          <tr><td><strong>Project</strong></td><td>Unit of billing, API enablement, and resource isolation</td><td>Every GCP resource lives in a project. Has Project ID (immutable), Project Name, and Project Number.</td></tr>
+          <tr><td><strong>Resource</strong></td><td>An actual GCP service instance (VM, bucket, Cloud SQL, etc.)</td><td>Belongs to exactly one project. Inherits all IAM policies from above.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Organization Policies</h2>
+    <p>Org Policies enforce <strong>constraints</strong> on what can be done — separate from IAM, which governs <em>who</em> can act. Org Policies restrict behaviours regardless of who is acting.</p>
+
+    <h3>Common Constraints</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Constraint</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>iam.allowedPolicyMemberDomains</code></td><td>Restrict IAM bindings to specific domains — blocks adding external users</td></tr>
+          <tr><td><code>compute.vmExternalIpAccess</code></td><td>Prevent VMs from having external/public IP addresses</td></tr>
+          <tr><td><code>compute.requireShieldedVm</code></td><td>Force all VMs to use Shielded VM features</td></tr>
+          <tr><td><code>iam.disableServiceAccountKeyCreation</code></td><td>Block creation of downloadable service account keys</td></tr>
+          <tr><td><code>gcp.resourceLocations</code></td><td>Limit resource creation to specific regions — enforces data residency</td></tr>
+          <tr><td><code>storage.uniformBucketLevelAccess</code></td><td>Enforce uniform bucket-level access on all Cloud Storage buckets</td></tr>
+          <tr><td><code>compute.skipDefaultNetworkCreation</code></td><td>Prevent auto-creation of default VPC in new projects</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <strong>Exam Tip</strong>
+      Org Policies can <em>restrict</em> but never <em>grant</em> access. They are guardrails, not permissions. "How do you prevent all projects from creating public Cloud Storage buckets?" — the answer is an Org Policy, not IAM.
+    </div>
+
+    <h3>Inheritance Rules</h3>
+    <ul>
+      <li>Policies set at a parent are inherited by all children by default.</li>
+      <li>A child can override only if the constraint has <code>inheritFromParent: false</code>.</li>
+      <li>Boolean constraints: on or off. List constraints: allowed or denied values.</li>
+      <li>The most restrictive policy wins (deny overrides allow at the same level).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Billing Accounts</h2>
+    <ul>
+      <li>A <strong>billing account</strong> is linked to one or more projects — it pays for all resources in those projects.</li>
+      <li>Billing accounts live <em>outside</em> the project hierarchy but under the organization.</li>
+      <li><strong>Billing Account Administrator</strong> — full control of the billing account.</li>
+      <li><strong>Billing Account User</strong> — can link projects to the account. Grant this to project leads, not full admin.</li>
+      <li><strong>Billing Account Viewer</strong> — read-only access to billing data.</li>
+    </ul>
+    <div class="note">
+      <strong>Design Pattern</strong>
+      Central finance team holds Billing Account Admin. Engineering leads get Billing Account User so they can spin up projects and link billing without touching payment methods.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Labels vs Tags vs Network Tags</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Labels</th><th>Resource Manager Tags</th><th>Network Tags</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Purpose</strong></td><td>Cost allocation, filtering, billing reports</td><td>IAM Conditions &amp; Org Policy targeting</td><td>Firewall rule targeting</td></tr>
+          <tr><td><strong>Used in IAM?</strong></td><td>No</td><td>Yes — in conditions</td><td>No</td></tr>
+          <tr><td><strong>Used in Firewall?</strong></td><td>No</td><td>No</td><td>Yes</td></tr>
+          <tr><td><strong>Example</strong></td><td><code>env=prod</code>, <code>team=backend</code></td><td>Grant access based on resource tag</td><td>Allow port 443 to VMs tagged <code>web</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <strong>Exam Tip — Three different "tags"</strong>
+      Labels = billing/org. Resource Manager Tags = IAM conditions. Network Tags = firewall rules. The exam tests that you know the difference.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Project Identity Fields</h2>
+    <ul>
+      <li><strong>Project ID</strong> — globally unique, chosen by you at creation, <em>immutable afterwards</em>. Used in gcloud commands and API calls.</li>
+      <li><strong>Project Name</strong> — human-readable display name, mutable, not globally unique.</li>
+      <li><strong>Project Number</strong> — auto-assigned integer, immutable. Used internally by GCP services.</li>
+    </ul>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="../index.html">&#8592; Home</a>
+    <a class="btn btn-primary" href="iam.html">IAM &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>

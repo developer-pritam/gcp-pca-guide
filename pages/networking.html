@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Networking | GCP PCA Guide</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay"></div>
+<header class="topbar">
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  <span class="topbar-title">GCP PCA Guide</span>
+</header>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><span>GCP PCA Guide</span><button class="close-btn" id="closeBtn">&#x2715;</button></div>
+  <div class="nav-links">
+    <a href="../index.html">Home</a>
+    <div class="nav-section-label">Architecture</div>
+    <a href="organization.html">Resource Hierarchy</a>
+    <a href="iam.html">IAM</a>
+    <div class="nav-section-label">Compute &amp; Data</div>
+    <a href="compute.html">Compute</a>
+    <a href="storage.html">Storage</a>
+    <a href="databases.html">Databases</a>
+    <div class="nav-section-label">Networking</div>
+    <a href="networking.html">Networking</a>
+    <div class="nav-section-label">Security</div>
+    <a href="security.html">Security</a>
+    <div class="nav-section-label">Data &amp; AI</div>
+    <a href="analytics.html">Analytics</a>
+    <a href="ai-ml.html">AI &amp; ML</a>
+    <div class="nav-section-label">Operations</div>
+    <a href="monitoring.html">Monitoring</a>
+    <a href="reliability.html">Reliability</a>
+    <a href="cicd.html">CI/CD</a>
+    <div class="nav-section-label">Strategy</div>
+    <a href="cost.html">Cost</a>
+    <a href="migration.html">Migration</a>
+    <a href="case-studies.html">Case Studies</a>
+    <a href="cheatsheet.html">Cheatsheet</a>
+  </div>
+</nav>
+
+<main class="main">
+  <h1>Networking</h1>
+  <p class="page-subtitle">VPC, hybrid connectivity, load balancers, and more</p>
+
+  <div class="card">
+    <h2>VPC — Virtual Private Cloud</h2>
+    <p>GCP VPCs are <strong>global</strong> — a single VPC can span all regions. Subnets are regional (not zonal).</p>
+    <div class="grid-2">
+      <div>
+        <h3>VPC Modes</h3>
+        <ul>
+          <li><strong>Auto mode</strong> — automatically creates a subnet in each region. Simple to start, but limited flexibility. <em>Not recommended for production.</em></li>
+          <li><strong>Custom mode</strong> — you define subnets, CIDR ranges, and regions. Full control. Use for all production environments.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Key VPC Concepts</h3>
+        <ul>
+          <li><strong>Private Google Access</strong> — VMs without external IPs can still reach Google APIs via internal routes</li>
+          <li><strong>VPC Flow Logs</strong> — capture network traffic metadata for security/troubleshooting</li>
+          <li><strong>Private Service Connect</strong> — consume Google APIs or publisher services privately</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Shared VPC</h3>
+    <ul>
+      <li>A <strong>host project</strong> owns the VPC and subnets.</li>
+      <li><strong>Service projects</strong> attach to the host project and deploy resources (VMs, GKE) into the shared VPC's subnets.</li>
+      <li>Centralizes network administration while allowing team autonomy on compute.</li>
+      <li>Best for: enterprises with centralized networking teams.</li>
+    </ul>
+
+    <h3>VPC Peering</h3>
+    <ul>
+      <li>Connects two VPCs so they can communicate using internal IPs.</li>
+      <li><strong>Not transitive</strong> — if A↔B and B↔C, A cannot reach C through B.</li>
+      <li>Can peer across organizations and projects.</li>
+      <li>Each VPC must peer the other (two peering connections required).</li>
+    </ul>
+    <div class="tip">
+      <strong>Shared VPC vs VPC Peering</strong>
+      Shared VPC: centrally managed subnets, best for single-org teams sharing networking. VPC Peering: connects independent VPCs for inter-VPC traffic, bi-directional but not transitive.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Hybrid Connectivity</h2>
+    <p>Connecting your on-premises network to GCP.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 540 110" xmlns="http://www.w3.org/2000/svg" style="max-width:520px;">
+        <!-- On-prem -->
+        <rect x="10" y="35" width="110" height="40" rx="6" fill="#1c2533" stroke="#374151" stroke-width="1.5"/>
+        <text x="65" y="51" text-anchor="middle" fill="#d1d5db" font-size="10" font-weight="bold" font-family="sans-serif">On-Premises</text>
+        <text x="65" y="67" text-anchor="middle" fill="#9ca3af" font-size="9" font-family="sans-serif">Data Center</text>
+        <!-- Options -->
+        <rect x="200" y="10" width="130" height="34" rx="6" fill="#14532d" stroke="#10b981" stroke-width="1.5"/>
+        <text x="265" y="23" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="bold" font-family="sans-serif">HA VPN</text>
+        <text x="265" y="37" text-anchor="middle" fill="#a7f3d0" font-size="9" font-family="sans-serif">Encrypted / Internet</text>
+        <rect x="200" y="52" width="130" height="34" rx="6" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="265" y="65" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="bold" font-family="sans-serif">Cloud Interconnect</text>
+        <text x="265" y="79" text-anchor="middle" fill="#60a5fa" font-size="9" font-family="sans-serif">Dedicated / Partner</text>
+        <!-- Lines -->
+        <line x1="120" y1="55" x2="200" y2="27" stroke="#4b5563" stroke-width="1.5"/>
+        <line x1="120" y1="55" x2="200" y2="69" stroke="#4b5563" stroke-width="1.5"/>
+        <!-- GCP VPC -->
+        <rect x="400" y="35" width="130" height="40" rx="6" fill="#1a3340" stroke="#0e7490" stroke-width="1.5"/>
+        <text x="465" y="51" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="bold" font-family="sans-serif">GCP VPC</text>
+        <text x="465" y="67" text-anchor="middle" fill="#a5f3fc" font-size="9" font-family="sans-serif">Cloud Router</text>
+        <line x1="330" y1="27" x2="400" y2="50" stroke="#4b5563" stroke-width="1.5"/>
+        <line x1="330" y1="69" x2="400" y2="57" stroke="#4b5563" stroke-width="1.5"/>
+        <text x="265" y="104" text-anchor="middle" fill="#6b7280" font-size="8.5" font-family="sans-serif">Cloud Router uses BGP for dynamic routing on both options</text>
+      </svg>
+      <p class="diagram-caption">Hybrid connectivity options</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Option</th><th>Speed</th><th>SLA</th><th>Best For</th></tr></thead>
+        <tbody>
+          <tr><td><strong>HA VPN</strong></td><td>Up to 3 Gbps per tunnel</td><td>99.99% (dual tunnels)</td><td>Lower cost, encrypted, small-medium bandwidth</td></tr>
+          <tr><td><strong>Dedicated Interconnect</strong></td><td>10 or 100 Gbps per link</td><td>99.9%–99.99%</td><td>High bandwidth, direct physical connection to Google</td></tr>
+          <tr><td><strong>Partner Interconnect</strong></td><td>50 Mbps – 50 Gbps</td><td>99.9%–99.99%</td><td>When direct Dedicated Interconnect isn't available at your location</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <strong>Exam Tip — Which to choose?</strong>
+      Encrypted connection needed → HA VPN. High bandwidth (&gt;10 Gbps) with SLA → Dedicated Interconnect. Location doesn't have a Google PoP → Partner Interconnect. For maximum reliability: combine Dedicated Interconnect + HA VPN as failover.
+    </div>
+
+    <h3>Cloud Router</h3>
+    <ul>
+      <li>Software-defined router that works with HA VPN and Cloud Interconnect.</li>
+      <li>Uses <strong>BGP</strong> (Border Gateway Protocol) to dynamically exchange routes between on-premises and GCP.</li>
+      <li>Eliminates need to configure static routes manually.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Load Balancers <span class="badge badge-hot">High Weight</span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Load Balancer</th><th>Layer</th><th>Scope</th><th>Use Case</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Global External HTTP(S)</strong></td><td>L7</td><td>Global</td><td>Public HTTP/HTTPS with global anycast, CDN, Cloud Armor</td></tr>
+          <tr><td><strong>Regional External HTTP(S)</strong></td><td>L7</td><td>Regional</td><td>Public HTTP/HTTPS in a single region</td></tr>
+          <tr><td><strong>SSL Proxy</strong></td><td>L4</td><td>Global</td><td>Non-HTTP SSL/TLS traffic (e.g., databases)</td></tr>
+          <tr><td><strong>TCP Proxy</strong></td><td>L4</td><td>Global</td><td>Non-HTTP TCP traffic</td></tr>
+          <tr><td><strong>External Network TCP/UDP</strong></td><td>L4</td><td>Regional</td><td>Preserve client IP, UDP, non-HTTP protocols</td></tr>
+          <tr><td><strong>Internal HTTP(S)</strong></td><td>L7</td><td>Regional</td><td>Internal microservices over HTTP/HTTPS within VPC</td></tr>
+          <tr><td><strong>Internal TCP/UDP</strong></td><td>L4</td><td>Regional</td><td>Internal TCP/UDP traffic within VPC</td></tr>
+          <tr><td><strong>Internal Cross-Region</strong></td><td>L7</td><td>Global (internal)</td><td>Internal HTTP services spanning regions</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <strong>Exam Decision Logic</strong>
+      Internet-facing + HTTPS + global users → Global External HTTP(S) LB. Internet-facing + non-HTTP (e.g. MQTT) → External Network TCP/UDP. Internal microservices → Internal HTTP(S) LB. Need to preserve source IP → External Network TCP/UDP (passthrough).
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cloud NAT</h2>
+    <ul>
+      <li>Provides <strong>outbound internet access</strong> for VMs without external IP addresses.</li>
+      <li>Managed by Google — no NAT gateway VMs to maintain.</li>
+      <li>Regional resource; works per subnet or per router.</li>
+      <li>Inbound connections from the internet are <em>not</em> allowed (stateless NAT, not SNAT/DNAT).</li>
+    </ul>
+    <div class="note">
+      <strong>Pattern</strong>
+      VMs in private subnets need to pull software updates from the internet → add Cloud NAT to the Cloud Router. No external IPs needed on VMs.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cloud DNS</h2>
+    <ul>
+      <li>Managed authoritative DNS service — 100% uptime SLA.</li>
+      <li><strong>Public zones</strong> — resolve domain names for the internet.</li>
+      <li><strong>Private zones</strong> — resolve names only within your VPC (internal service discovery).</li>
+      <li><strong>Inbound/Outbound forwarding</strong> — forward DNS queries between on-prem and GCP for hybrid DNS resolution.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Firewall Rules <span class="badge badge-new">Hierarchical Policies</span></h2>
+    <div class="grid-2">
+      <div>
+        <h3>VPC Firewall Rules (classic)</h3>
+        <ul>
+          <li>Apply to a specific VPC network</li>
+          <li>Target by network tags, service accounts, or IP ranges</li>
+          <li>Stateful (return traffic automatically allowed)</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Hierarchical Firewall Policies (new)</h3>
+        <ul>
+          <li>Apply at org or folder level — override VPC rules</li>
+          <li>Allow central security teams to enforce rules across all projects</li>
+          <li>Cannot be overridden by project-level VPC rules</li>
+          <li>Use <strong>goto_next</strong> to allow project rules to supplement (not override)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip">
+      <strong>Exam Tip</strong>
+      Hierarchical firewall policies are the answer when the question asks: "How do you enforce consistent network security rules across all projects in an org?" A VPC firewall only applies to one network/project.
+    </div>
+  </div>
+
+  <div class="pagination">
+    <a class="btn" href="databases.html">&#8592; Databases</a>
+    <a class="btn btn-primary" href="security.html">Security &#8594;</a>
+  </div>
+</main>
+<script src="../script.js"></script>
+</body>
+</html>
